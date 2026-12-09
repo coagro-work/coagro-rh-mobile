@@ -6,6 +6,11 @@
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>pt-BR</string>
+		<string>en</string>
+	</array>
 	<key>CFBundleDisplayName</key>
 	<string>Horilla</string>
 	<key>CFBundleExecutable</key>
@@ -32,17 +37,17 @@
 		<true/>
 	</dict>
 	<key>NSCameraUsageDescription</key>
-	<string>This app requires camera access to capture photos and videos.</string>
+	<string>O app precisa da câmera para tirar fotos e gravar vídeos.</string>
 	<key>NSFaceIDUsageDescription</key>
-	<string>Use Face ID to unlock Horilla HR instead of leaving it open in the background.</string>
+	<string>Use o Face ID para desbloquear o Horilla HR em vez de deixá-lo aberto em segundo plano.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>This app requires location access to function properly even when running in the background.</string>
+	<string>O app precisa da localização para funcionar corretamente, mesmo em segundo plano.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>This app uses your location to provide location-based features.</string>
+	<string>O app usa sua localização para os recursos que dependem dela.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>This app needs microphone access to capture photos and videos.</string>
+	<string>O app precisa do microfone para gravar vídeos.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>This app requires access to your photo library to select and upload images.</string>
+	<string>O app precisa acessar suas fotos para selecionar e enviar imagens.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
