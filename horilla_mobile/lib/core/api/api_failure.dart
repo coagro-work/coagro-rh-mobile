@@ -17,11 +17,21 @@
 ///   say so rather than looking like a password problem.
 library;
 
+import '../../l10n/l10n.dart';
+
 sealed class ApiFailure implements Exception {
-  const ApiFailure(this.message);
+  const ApiFailure([String? message]) : _message = message;
+
+  /// What the server (or the caller) said, when it said anything. Never
+  /// translated: server text is shown as the server wrote it.
+  final String? _message;
+
+  /// The case's own wording, in the app's language. Not a const default
+  /// parameter because a const cannot reach the string catalog.
+  String get _defaultMessage;
 
   /// Safe to show a user as-is.
-  final String message;
+  String get message => _message ?? _defaultMessage;
 
   @override
   String toString() => '$runtimeType: $message';
@@ -29,51 +39,67 @@ sealed class ApiFailure implements Exception {
 
 /// No usable connection, DNS failure, or the host never answered.
 final class ApiNetwork extends ApiFailure {
-  const ApiNetwork([super.message = 'No connection.']);
+  const ApiNetwork([super.message]);
+
+  @override
+  String get _defaultMessage => l10n.apiNetwork;
 }
 
 /// The connection was made but the server did not answer in time.
 final class ApiTimeout extends ApiFailure {
-  const ApiTimeout([super.message = 'The server took too long to respond.']);
+  const ApiTimeout([super.message]);
+
+  @override
+  String get _defaultMessage => l10n.apiTimeout;
 }
 
 /// TLS could not be established or verified.
 final class ApiTls extends ApiFailure {
-  const ApiTls([
-    super.message = 'The secure connection could not be verified.',
-  ]);
+  const ApiTls([super.message]);
+
+  @override
+  String get _defaultMessage => l10n.apiTls;
 }
 
 /// 401. Credentials are wrong, or the session is over and refresh failed.
 final class ApiUnauthenticated extends ApiFailure {
-  const ApiUnauthenticated([super.message = 'Please sign in again.']);
+  const ApiUnauthenticated([super.message]);
+
+  @override
+  String get _defaultMessage => l10n.apiUnauthenticated;
 }
 
 /// 403. Authenticated, but not permitted.
 final class ApiForbidden extends ApiFailure {
-  const ApiForbidden([super.message = "You don't have access to that."]);
+  const ApiForbidden([super.message]);
+
+  @override
+  String get _defaultMessage => l10n.apiForbidden;
 }
 
 /// 403 with the backend's "not assigned to a company" signal. Distinct because
 /// the user cannot fix it -- an administrator has to.
 final class ApiNoCompany extends ApiFailure {
-  const ApiNoCompany([
-    super.message =
-        'This account is not assigned to a company. Ask your HR admin to set one.',
-  ]);
+  const ApiNoCompany([super.message]);
+
+  @override
+  String get _defaultMessage => l10n.apiNoCompany;
 }
 
 /// 404.
 final class ApiNotFound extends ApiFailure {
-  const ApiNotFound([super.message = 'That is no longer available.']);
+  const ApiNotFound([super.message]);
+
+  @override
+  String get _defaultMessage => l10n.apiNotFound;
 }
 
 /// 400 with field errors, as DRF returns them: {"field": ["problem", ...]}.
 final class ApiValidation extends ApiFailure {
-  const ApiValidation(
-    this.fieldErrors, [
-    super.message = 'Please check the form.',
-  ]);
+  const ApiValidation(this.fieldErrors, [super.message]);
+
+  @override
+  String get _defaultMessage => l10n.apiValidation;
 
   final Map<String, List<String>> fieldErrors;
 
@@ -86,34 +112,42 @@ final class ApiValidation extends ApiFailure {
 
 /// 429 from the rate limiter. [retryAfter] is the server's hint, when given.
 final class ApiThrottled extends ApiFailure {
-  const ApiThrottled({
-    this.retryAfter,
-    String message = 'Too many requests. Try again shortly.',
-  }) : super(message);
+  const ApiThrottled({this.retryAfter, String? message}) : super(message);
+
+  @override
+  String get _defaultMessage => l10n.apiThrottled;
 
   final Duration? retryAfter;
 }
 
 /// 429 from django-axes: the account is locked after repeated bad passwords.
 final class ApiLockedOut extends ApiFailure {
-  const ApiLockedOut([
-    super.message = 'Too many failed sign-in attempts. Try again later.',
-  ]);
+  const ApiLockedOut([super.message]);
+
+  @override
+  String get _defaultMessage => l10n.apiLockedOut;
 }
 
 /// The host answered, but is not a Horilla server, or is too old to talk to.
 final class ApiIncompatibleServer extends ApiFailure {
-  const ApiIncompatibleServer([
-    super.message = "This doesn't look like a Horilla server.",
-  ]);
+  const ApiIncompatibleServer([super.message]);
+
+  @override
+  String get _defaultMessage => l10n.apiIncompatibleServer;
 }
 
 /// 5xx.
 final class ApiServer extends ApiFailure {
-  const ApiServer([super.message = 'The server had a problem. Try again.']);
+  const ApiServer([super.message]);
+
+  @override
+  String get _defaultMessage => l10n.apiServer;
 }
 
 /// Anything unrecognised. Kept so the UI always has a case to fall into.
 final class ApiUnknown extends ApiFailure {
-  const ApiUnknown([super.message = 'Something went wrong.']);
+  const ApiUnknown([super.message]);
+
+  @override
+  String get _defaultMessage => l10n.apiUnknown;
 }

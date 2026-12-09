@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import '../../../core/api/api_failure.dart';
 import '../../../core/auth/session.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/app_primitives.dart';
 import '../../../shared/widgets/app_top_bar.dart';
@@ -37,7 +38,10 @@ class AnnouncementsScreen extends ConsumerWidget {
       backgroundColor: AppColors.bg,
       body: Column(
         children: [
-          AppTopBar(title: 'Announcements', onBack: () => context.pop()),
+          AppTopBar(
+            title: l10n.announcementsTitle,
+            onBack: () => context.pop(),
+          ),
           Expanded(
             child: RefreshIndicator(
               color: AppColors.brandStrong,
@@ -87,12 +91,9 @@ class _Feed extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const EyebrowLabel('Nothing posted'),
+                EyebrowLabel(l10n.announcementsEmptyTitle),
                 const SizedBox(height: AppSpace.x8),
-                Text(
-                  'Company announcements addressed to you will appear here.',
-                  style: AppText.body,
-                ),
+                Text(l10n.announcementsEmptyBody, style: AppText.body),
               ],
             ),
           ),
@@ -115,7 +116,7 @@ class _Feed extends ConsumerWidget {
         final preview = a.preview;
         return Semantics(
           button: true,
-          label: unread ? 'Unread: ${a.title}' : a.title,
+          label: unread ? l10n.announcementsUnread(a.title) : a.title,
           excludeSemantics: true,
           child: AppCard(
             borderColor: unread ? AppColors.cardBorder : AppColors.line2,
@@ -197,7 +198,10 @@ class AnnouncementDetailScreen extends ConsumerWidget {
       backgroundColor: AppColors.bg,
       body: Column(
         children: [
-          AppTopBar(title: 'Announcement', onBack: () => context.pop()),
+          AppTopBar(
+            title: l10n.announcementsDetailTitle,
+            onBack: () => context.pop(),
+          ),
           Expanded(child: _body(ref, announcement)),
         ],
       ),
@@ -264,7 +268,7 @@ class _Detail extends ConsumerWidget {
               if (a.expireDate != null) ...[
                 const SizedBox(height: AppSpace.x16),
                 Text(
-                  'Visible until ${_date.format(a.expireDate!)}',
+                  l10n.announcementsVisibleUntil(_date.format(a.expireDate!)),
                   style: AppText.meta.copyWith(color: AppColors.ink4),
                 ),
               ],
@@ -273,7 +277,7 @@ class _Detail extends ConsumerWidget {
         ),
         if (a.attachments.isNotEmpty) ...[
           const SizedBox(height: AppSpace.x20),
-          const EyebrowLabel('Attachments'),
+          EyebrowLabel(l10n.announcementsAttachments),
           const SizedBox(height: AppSpace.x10),
           for (final file in a.attachments) ...[
             file.isImage
@@ -373,7 +377,7 @@ class _FileAttachment extends StatelessWidget {
                   style: AppText.body.copyWith(fontWeight: FontWeight.w600),
                 ),
                 Text(
-                  'Open Horilla on the web to download',
+                  l10n.announcementsOpenOnWeb,
                   style: AppText.meta.copyWith(color: AppColors.ink4),
                 ),
               ],

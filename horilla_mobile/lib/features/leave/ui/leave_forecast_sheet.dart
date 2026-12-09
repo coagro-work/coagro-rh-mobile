@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/theme/tokens.dart';
+import '../../../l10n/l10n.dart';
 import '../data/leave_models.dart';
 import 'leave_screen.dart' show formatDays;
 
@@ -47,7 +48,7 @@ class LeaveForecastSheet extends StatelessWidget {
   final String leaveType;
   final String range;
 
-  static String _count(double n) => '${formatDays(n)} ${n == 1 ? 'day' : 'days'}';
+  static String _count(double n) => l10n.leaveDayCount(n, formatDays(n));
 
   @override
   Widget build(BuildContext context) {
@@ -70,7 +71,7 @@ class LeaveForecastSheet extends StatelessWidget {
             Semantics(
               header: true,
               child: Text(
-                'Leave forecast',
+                l10n.leaveForecastTitle,
                 style: AppText.appBarTitle.copyWith(fontSize: 18),
               ),
             ),
@@ -85,31 +86,29 @@ class LeaveForecastSheet extends StatelessWidget {
               (s) => s.event == ForecastEvent.reset && s.dueNow,
             )) ...[
               const SizedBox(height: AppSpace.x8),
-              Text(
-                'A reset marked "Not yet applied" has passed its date without '
-                'running. It is applied the next time the leave reset job runs.',
-                style: AppText.meta,
-              ),
+              Text(l10n.leaveForecastNotAppliedNote, style: AppText.meta),
             ],
             if (report.booked.isNotEmpty) ...[
               const SizedBox(height: AppSpace.x16),
-              const _Eyebrow('Already booked'),
+              _Eyebrow(l10n.leaveForecastAlreadyBooked),
               const SizedBox(height: AppSpace.x6),
               for (final booked in report.booked) _BookedRow(booked: booked),
             ],
             const SizedBox(height: AppSpace.x16),
             if (forecast.pending > 0)
               _SumRow(
-                label: 'Waiting requests',
+                label: l10n.leaveForecastWaitingRequests,
                 value: '−${formatDays(forecast.pending)}',
               ),
             _SumRow(
-              label: 'This request',
+              label: l10n.leaveForecastThisRequest,
               value: '−${formatDays(forecast.requestedDays)}',
             ),
             const SizedBox(height: AppSpace.x8),
             _Result(
-              label: short ? 'Short by' : 'Left after this leave',
+              label: short
+                  ? l10n.leaveForecastShortBy
+                  : l10n.leaveForecastLeftAfter,
               value: formatDays(short ? forecast.shortBy : left),
               short: short,
             ),
@@ -124,26 +123,26 @@ class LeaveForecastSheet extends StatelessWidget {
   String _note() {
     switch (forecast.kind) {
       case LeaveForecastKind.short:
-        return 'Not enough balance even after the forecast, so this request '
-            'cannot be saved.';
+        return l10n.leaveForecastNoteShort;
       case LeaveForecastKind.okForecast:
         final reset = forecast.resetOn;
         return reset == null
-            ? 'Approving brings the balance forward to a later cycle.'
-            : 'Approving brings the balance forward to the cycle starting on '
-                  '${DateFormat('d MMM yyyy').format(reset)}.';
+            ? l10n.leaveForecastNoteForward
+            : l10n.leaveForecastNoteForwardOn(
+                DateFormat('d MMM yyyy').format(reset),
+              );
       case LeaveForecastKind.okNow:
         // The leave comes off the balance held now; the resets listed refill
         // what is left, and "left after this leave" is counted after them.
         final refilled = forecast.refilledOn;
         final leftNow = forecast.leftNow;
         if (refilled == null || leftNow == null) {
-          return 'Counted against the current balance.';
+          return l10n.leaveForecastNoteCurrent;
         }
-        return 'Counted against the current balance, which leaves '
-            '${formatDays(leftNow < 0 ? 0 : leftNow)} for now. The balance '
-            'left after this leave is counted after the reset on '
-            '${DateFormat('d MMM yyyy').format(refilled)}.';
+        return l10n.leaveForecastNoteCurrentRefill(
+          formatDays(leftNow < 0 ? 0 : leftNow),
+          DateFormat('d MMM yyyy').format(refilled),
+        );
     }
   }
 }
@@ -156,7 +155,10 @@ class _Eyebrow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
     text,
-    style: AppText.cardTitle.copyWith(fontSize: 13, fontWeight: FontWeight.w800),
+    style: AppText.cardTitle.copyWith(
+      fontSize: 13,
+      fontWeight: FontWeight.w800,
+    ),
   );
 }
 
@@ -167,9 +169,12 @@ class _StepTable extends StatelessWidget {
   final List<ForecastStep> steps;
 
   static String _event(ForecastStep step) => switch (step.event) {
-    ForecastEvent.now => 'Balance now',
-    ForecastEvent.reset => step.dueNow ? 'Reset (due now)' : 'Reset',
-    ForecastEvent.expiry => 'Carry forward expiry',
+    ForecastEvent.now => l10n.leaveForecastEventNow,
+    ForecastEvent.reset =>
+      step.dueNow
+          ? l10n.leaveForecastEventResetDue
+          : l10n.leaveForecastEventReset,
+    ForecastEvent.expiry => l10n.leaveForecastEventExpiry,
   };
 
   /// The event; under a late reset the day it was meant for, and under one
@@ -185,10 +190,13 @@ class _StepTable extends StatelessWidget {
       children: [
         Text(_event(step), style: cell),
         if (meant != null)
-          Text('Scheduled ${DateFormat('d MMM yyyy').format(meant)}', style: small),
+          Text(
+            l10n.leaveForecastScheduled(DateFormat('d MMM yyyy').format(meant)),
+            style: small,
+          ),
         if (notApplied)
           Text(
-            'Not yet applied',
+            l10n.leaveForecastNotApplied,
             style: small.copyWith(
               fontWeight: FontWeight.w700,
               color: AppColors.warningInk,
@@ -239,11 +247,11 @@ class _StepTable extends StatelessWidget {
           TableRow(
             decoration: const BoxDecoration(color: AppColors.bg),
             children: [
-              pad(Text('Date', style: head)),
-              pad(Text('Event', style: head)),
-              pad(Text('Leave', style: head), end: true),
-              pad(Text('Carried', style: head), end: true),
-              pad(Text('Balance', style: head), end: true),
+              pad(Text(l10n.leaveForecastColDate, style: head)),
+              pad(Text(l10n.leaveForecastColEvent, style: head)),
+              pad(Text(l10n.leaveForecastColLeave, style: head), end: true),
+              pad(Text(l10n.leaveForecastColCarried, style: head), end: true),
+              pad(Text(l10n.leaveForecastColBalance, style: head), end: true),
             ],
           ),
           for (final step in steps)
@@ -283,8 +291,10 @@ class _BookedRow extends StatelessWidget {
         ? fmt.format(booked.startDate)
         : '${fmt.format(booked.startDate)} – ${fmt.format(booked.endDate)}';
     final status = [
-      booked.status == LeaveStatus.approved ? 'Approved' : 'Waiting',
-      if (booked.forecasted) 'Forecasted',
+      booked.status == LeaveStatus.approved
+          ? l10n.commonApproved
+          : l10n.leaveForecastWaiting,
+      if (booked.forecasted) l10n.leaveForecastForecasted,
     ].join(' · ');
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),

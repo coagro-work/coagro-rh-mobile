@@ -8,6 +8,7 @@ library;
 
 import '../../approvals/data/approval_models.dart';
 import '../../auth/data/auth_models.dart';
+import '../../../l10n/l10n.dart';
 
 class PunchState {
   const PunchState({
@@ -66,7 +67,7 @@ class GeofenceSite {
     return GeofenceSite(
       name: name is String && name.trim().isNotEmpty
           ? name.trim()
-          : 'Workplace',
+          : l10n.homeWorkplace,
       latitude: latitude,
       longitude: longitude,
       radiusInMeters: radius.toInt(),
@@ -120,7 +121,7 @@ class GeofenceState {
     if (latitude != null && longitude != null && (radiusInMeters ?? 0) > 0) {
       return [
         GeofenceSite(
-          name: 'Workplace',
+          name: l10n.homeWorkplace,
           latitude: latitude!,
           longitude: longitude!,
           radiusInMeters: radiusInMeters!,

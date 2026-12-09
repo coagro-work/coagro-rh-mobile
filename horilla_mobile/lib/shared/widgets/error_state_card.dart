@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/api/api_failure.dart';
 import '../../core/theme/tokens.dart';
+import '../../l10n/l10n.dart';
 import 'app_card.dart';
 import 'app_primitives.dart';
 
@@ -35,12 +36,12 @@ class ErrorStateCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const EyebrowLabel('Could not load'),
+              EyebrowLabel(l10n.sharedCouldNotLoad),
               const SizedBox(height: AppSpace.x8),
               Text(failure.message, style: AppText.body),
               const SizedBox(height: AppSpace.x12),
               Text(
-                'Tap to try again',
+                l10n.sharedTapToRetry,
                 style: AppText.meta.copyWith(
                   color: AppColors.brandStrong,
                   fontWeight: FontWeight.w600,

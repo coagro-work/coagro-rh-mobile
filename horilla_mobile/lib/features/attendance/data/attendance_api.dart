@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../../core/api/api_failure.dart';
 import '../../../core/api/error_interceptor.dart';
 import '../../../core/auth/session.dart';
+import '../../../l10n/l10n.dart';
 import 'attendance_models.dart';
 import 'correction_models.dart';
 
@@ -114,11 +115,7 @@ class AttendanceApi {
         // The 404 body is the form's field errors -- use them when present.
         final reason = ErrorInterceptor().fromBadRequest(e.response?.data);
         if (reason is ApiValidation) throw reason;
-        throw const ApiValidation(
-          {},
-          'The server rejected this correction. Check the times and try '
-          'again.',
-        );
+        throw ApiValidation(const {}, l10n.attendanceCorrectionRejected);
       }
       throw failure is ApiFailure ? failure : const ApiUnknown();
     }

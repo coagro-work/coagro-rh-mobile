@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/tokens.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/pressable.dart';
 import '../data/home_models.dart';
 import 'live_clock.dart';
@@ -59,17 +60,18 @@ class PunchCard extends StatelessWidget {
           final String stateLabel;
           final String sub;
           if (clockedIn) {
-            stateLabel = 'Worked today';
+            stateLabel = l10n.homeWorkedToday;
             sub = left > 0
-                ? '${formatHm(left)} left in your '
-                      '${shiftKnown ? 'shift' : '8h day'}'
-                : '+${formatHm(-left)} overtime';
+                ? (shiftKnown
+                      ? l10n.homeLeftInShift(formatHm(left))
+                      : l10n.homeLeftIn8hDay(formatHm(left)))
+                : l10n.homeOvertimeWorked(formatHm(-left));
           } else if (checkedInToday) {
-            stateLabel = 'Checked out';
-            sub = 'Tap check in to resume';
+            stateLabel = l10n.homeCheckedOut;
+            sub = l10n.homeTapCheckInToResume;
           } else {
-            stateLabel = 'Not checked in yet';
-            sub = 'Check in when you start work';
+            stateLabel = l10n.homeNotCheckedInYet;
+            sub = l10n.homeCheckInWhenYouStart;
           }
 
           return Column(
@@ -148,8 +150,9 @@ class PunchCard extends StatelessWidget {
                   _RingButton(
                     progress: pct,
                     clockedIn: clockedIn,
-                    caption:
-                        '${(pct * 100).round()}% of ${shiftKnown ? 'shift' : '8h'}',
+                    caption: shiftKnown
+                        ? l10n.homeRingOfShift((pct * 100).round())
+                        : l10n.homeRingOf8h((pct * 100).round()),
                     onTap: onPunch,
                   ),
                 ],
@@ -159,14 +162,14 @@ class PunchCard extends StatelessWidget {
                 children: [
                   Expanded(
                     child: _HeroTile(
-                      label: 'First in',
+                      label: l10n.homeFirstIn,
                       value: punch.clockInTime ?? '—',
                     ),
                   ),
                   const SizedBox(width: AppSpace.x8),
                   Expanded(
                     child: _HeroTile(
-                      label: 'Break',
+                      label: l10n.homeBreak,
                       value: today.breakSeconds == null
                           ? '—'
                           : formatShort(today.breakSeconds!),
@@ -175,7 +178,7 @@ class PunchCard extends StatelessWidget {
                   const SizedBox(width: AppSpace.x8),
                   Expanded(
                     child: _HeroTile(
-                      label: 'Overtime',
+                      label: l10n.homeOvertime,
                       value: formatShort(
                         TodayTotals.secondsOf(today.overtime) ?? 0,
                       ),
@@ -211,7 +214,7 @@ class _RingButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final label = clockedIn ? 'Check out' : 'Check in';
+    final label = clockedIn ? l10n.homeCheckOut : l10n.homeCheckIn;
     final fill = clockedIn ? AppColors.surface : AppColors.brandStrong;
     final ink = clockedIn ? AppColors.ink : AppColors.surface;
 
@@ -396,7 +399,7 @@ class _GeofencePill extends StatelessWidget {
           Flexible(
             child: Text(
               // Not "inside": that is decided at punch time, from a live fix.
-              several ? 'Geo-fenced sites' : 'Geo-fenced site',
+              several ? l10n.homeGeofencedSites : l10n.homeGeofencedSite,
               style: AppText.meta.copyWith(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,

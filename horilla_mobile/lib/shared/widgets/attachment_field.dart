@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/attachment.dart';
 import '../../core/theme/tokens.dart';
+import '../../l10n/l10n.dart';
 import '../attachment_picker.dart';
 import 'app_card.dart';
 import 'app_primitives.dart';
@@ -38,12 +39,12 @@ class _AttachmentFieldState extends ConsumerState<AttachmentField> {
     try {
       picked = await ref.read(attachmentPickerProvider).pick();
     } on Exception {
-      if (mounted) setState(() => _problem = 'Could not open your files.');
+      if (mounted) setState(() => _problem = l10n.sharedAttachmentOpenFailed);
       return;
     }
     if (picked == null || !mounted) return;
     if (picked.size > PickedAttachment.maxBytes) {
-      setState(() => _problem = 'That file is over 10 MB. Choose a smaller one.');
+      setState(() => _problem = l10n.sharedAttachmentTooLarge);
       return;
     }
     setState(() => _problem = null);
@@ -61,8 +62,8 @@ class _AttachmentFieldState extends ConsumerState<AttachmentField> {
         Semantics(
           button: true,
           label: file == null
-              ? 'Add an attachment'
-              : 'Attachment ${file.name}, tap to replace',
+              ? l10n.sharedAttachmentAdd
+              : l10n.sharedAttachmentReplace(file.name),
           excludeSemantics: true,
           child: AppCard(
             onTap: _pick,
@@ -77,12 +78,12 @@ class _AttachmentFieldState extends ConsumerState<AttachmentField> {
                     children: [
                       EyebrowLabel(
                         widget.required
-                            ? 'Attachment · required'
-                            : 'Attachment · optional',
+                            ? l10n.sharedAttachmentRequired
+                            : l10n.sharedAttachmentOptional,
                       ),
                       const SizedBox(height: AppSpace.x6),
                       Text(
-                        file?.name ?? 'Add a photo or PDF',
+                        file?.name ?? l10n.sharedAttachmentPlaceholder,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppText.body.copyWith(
@@ -102,7 +103,7 @@ class _AttachmentFieldState extends ConsumerState<AttachmentField> {
                 else
                   Semantics(
                     button: true,
-                    label: 'Remove attachment',
+                    label: l10n.sharedAttachmentRemove,
                     excludeSemantics: true,
                     child: Pressable(
                       onTap: () {
@@ -112,7 +113,11 @@ class _AttachmentFieldState extends ConsumerState<AttachmentField> {
                       child: const SizedBox(
                         width: kMinHitTarget,
                         height: kMinHitTarget,
-                        child: Icon(Icons.close, size: 20, color: AppColors.ink3),
+                        child: Icon(
+                          Icons.close,
+                          size: 20,
+                          color: AppColors.ink3,
+                        ),
                       ),
                     ),
                   ),
@@ -122,10 +127,7 @@ class _AttachmentFieldState extends ConsumerState<AttachmentField> {
         ),
         if (message != null) ...[
           const SizedBox(height: AppSpace.x6),
-          Text(
-            message,
-            style: AppText.meta.copyWith(color: AppColors.danger),
-          ),
+          Text(message, style: AppText.meta.copyWith(color: AppColors.danger)),
         ],
       ],
     );

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/tokens.dart';
+import '../../l10n/l10n.dart';
 import 'pressable.dart';
 
 /// One transient confirmation, with an optional Undo.
@@ -141,18 +142,18 @@ class _ToastPill extends StatelessWidget {
               if (onUndo != null)
                 Semantics(
                   button: true,
-                  label: 'Undo',
+                  label: l10n.sharedUndo,
                   excludeSemantics: true,
                   child: Pressable(
                     onTap: onUndo,
-                    child: const SizedBox(
+                    child: SizedBox(
                       height: kMinHitTarget,
                       child: Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 8),
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
                         child: Center(
                           child: Text(
-                            'Undo',
-                            style: TextStyle(
+                            l10n.sharedUndo,
+                            style: const TextStyle(
                               fontFamily: 'PlusJakartaSans',
                               fontSize: 13,
                               fontWeight: FontWeight.w800,

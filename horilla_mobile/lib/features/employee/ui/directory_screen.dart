@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_failure.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/app_primitives.dart';
 import '../../../shared/widgets/app_top_bar.dart';
@@ -49,7 +50,7 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
       backgroundColor: AppColors.bg,
       body: Column(
         children: [
-          const AppTopBar(title: 'Directory'),
+          AppTopBar(title: l10n.employeeDirectory),
           Padding(
             padding: const EdgeInsets.fromLTRB(
               AppSpace.screen,
@@ -73,11 +74,11 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
                       controller: _controller,
                       onChanged: _onChanged,
                       style: AppText.body.copyWith(fontSize: 14),
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         isDense: true,
                         border: InputBorder.none,
-                        hintText: 'Search by name',
-                        contentPadding: EdgeInsets.symmetric(
+                        hintText: l10n.employeeSearchByName,
+                        contentPadding: const EdgeInsets.symmetric(
                           vertical: AppSpace.x16,
                         ),
                       ),
@@ -139,13 +140,9 @@ class _DirectoryList extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const EyebrowLabel('No matches'),
+                EyebrowLabel(l10n.employeeNoMatches),
                 const SizedBox(height: AppSpace.x6),
-                Text(
-                  'No one matched that search. Check the spelling, or try '
-                  'a first or last name on its own.',
-                  style: AppText.body,
-                ),
+                Text(l10n.employeeNoMatchesBody, style: AppText.body),
               ],
             ),
           ),
@@ -161,9 +158,7 @@ class _DirectoryList extends StatelessWidget {
         AppSpace.scrollBottom,
       ),
       children: [
-        EyebrowLabel(
-          '${people.length} ${people.length == 1 ? 'person' : 'people'}',
-        ),
+        EyebrowLabel(l10n.employeePeopleCount(people.length)),
         const SizedBox(height: AppSpace.x12),
         // A directory of one usually means the server is scoping this person
         // to themselves, not that they work alone -- worth saying so rather
@@ -174,8 +169,7 @@ class _DirectoryList extends StatelessWidget {
             borderColor: AppColors.infoBorder,
             padding: const EdgeInsets.all(AppSpace.x12),
             child: Text(
-              'Your administrator decides who appears here. Ask them if you '
-              'expect to see colleagues.',
+              l10n.employeeScopedNote,
               style: AppText.meta.copyWith(color: AppColors.infoInk),
             ),
           ),

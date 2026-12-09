@@ -1,6 +1,8 @@
 /// Employee directory and profile.
 library;
 
+import '../../../l10n/l10n.dart';
+
 /// A directory row.
 ///
 /// Comes from `EmployeeListSerializer`, which is the safe payload: name, job
@@ -104,12 +106,12 @@ class WorkInformation {
   /// Rows the profile screen shows, skipping anything the server left blank
   /// rather than printing a label with nothing after it.
   List<(String, String)> get rows => [
-    if (department != null) ('Department', department!),
-    if (jobPosition != null) ('Job position', jobPosition!),
-    if (reportingManager != null) ('Reports to', reportingManager!),
-    if (shift != null) ('Shift', shift!),
-    if (workType != null) ('Work type', workType!),
-    if (location != null) ('Work location', location!),
-    if (employeeType != null) ('Employment', employeeType!),
+    if (department != null) (l10n.employeeDepartment, department!),
+    if (jobPosition != null) (l10n.employeeJobPosition, jobPosition!),
+    if (reportingManager != null) (l10n.employeeReportsTo, reportingManager!),
+    if (shift != null) (l10n.employeeShift, shift!),
+    if (workType != null) (l10n.commonWorkType, workType!),
+    if (location != null) (l10n.employeeWorkLocation, location!),
+    if (employeeType != null) (l10n.employeeEmployment, employeeType!),
   ];
 }

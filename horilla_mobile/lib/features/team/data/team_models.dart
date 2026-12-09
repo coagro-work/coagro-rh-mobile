@@ -1,14 +1,18 @@
 /// A manager's direct reports, today.
 library;
 
+import '../../../l10n/l10n.dart';
+
 enum TeamState {
-  checkedIn('Checked in'),
-  onLeave('On leave'),
-  notIn('Not in');
+  checkedIn,
+  onLeave,
+  notIn;
 
-  const TeamState(this.label);
-
-  final String label;
+  String get label => switch (this) {
+    TeamState.checkedIn => l10n.teamCheckedIn,
+    TeamState.onLeave => l10n.teamOnLeave,
+    TeamState.notIn => l10n.teamNotIn,
+  };
 }
 
 class TeamMember {
@@ -122,7 +126,9 @@ class TeamToday {
       members.add(
         TeamMember(
           id: id,
-          name: name == null || name.isEmpty ? 'Employee #$id' : name,
+          name: name == null || name.isEmpty
+              ? l10n.teamEmployeeNumber(id)
+              : name,
           jobPosition: entry.value,
           // Checked in wins over on leave: someone who came in on a leave
           // day is, as far as the manager needs to know today, in.

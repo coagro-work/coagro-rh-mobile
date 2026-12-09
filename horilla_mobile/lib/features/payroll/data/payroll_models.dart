@@ -1,6 +1,10 @@
 /// Payroll models.
 library;
 
+import 'package:intl/intl.dart';
+
+import '../../../l10n/l10n.dart';
+
 /// How money is rendered.
 ///
 /// The symbol is *not* hardcoded. `PayrollSettings.currency_symbol` defaults
@@ -31,15 +35,20 @@ class Money {
     final whole = cents ~/ 100;
     final fraction = cents % 100;
 
+    // Separators follow the app language: 1,234.50 in English, 1.234,50 in
+    // pt-BR.
+    final symbols = NumberFormat().symbols;
     final digits = whole.toString();
     final buffer = StringBuffer();
     for (var i = 0; i < digits.length; i++) {
-      if (i > 0 && (digits.length - i) % 3 == 0) buffer.write(',');
+      if (i > 0 && (digits.length - i) % 3 == 0) {
+        buffer.write(symbols.GROUP_SEP);
+      }
       buffer.write(digits[i]);
     }
 
     final text = fraction > 0
-        ? '$buffer.${fraction.toString().padLeft(2, '0')}'
+        ? '$buffer${symbols.DECIMAL_SEP}${fraction.toString().padLeft(2, '0')}'
         : buffer.toString();
     return cents > 0 && value < 0 ? '-$text' : text;
   }
@@ -139,8 +148,8 @@ class PayslipSummary {
   String? get daysLine {
     if (paidDays == null && unpaidDays == null) return null;
     final parts = <String>[
-      if (paidDays != null) 'Paid days ${formatDays(paidDays!)}',
-      if (unpaidDays != null) 'LOP ${formatDays(unpaidDays!)}',
+      if (paidDays != null) l10n.payrollPaidDaysValue(formatDays(paidDays!)),
+      if (unpaidDays != null) l10n.payrollLopValue(formatDays(unpaidDays!)),
     ];
     return parts.join(' · ');
   }

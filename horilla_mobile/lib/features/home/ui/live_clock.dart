@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 
+import '../../../l10n/l10n.dart';
+
 /// Rebuilds its builder once a second with the seconds worked so far today.
 ///
 /// Worked time is the server's figure at fetch plus the time elapsed since,
@@ -97,7 +99,10 @@ String formatHms(int seconds) {
 /// "6h 42m"
 String formatHm(int seconds) {
   final s = seconds < 0 ? 0 : seconds;
-  return '${s ~/ 3600}h ${(s % 3600 ~/ 60).toString().padLeft(2, '0')}m';
+  return l10n.homeDurationHm(
+    '${s ~/ 3600}',
+    (s % 3600 ~/ 60).toString().padLeft(2, '0'),
+  );
 }
 
 /// "32m" / "1h 05m" / "0m" -- compact, for the hero's inset tiles.
@@ -105,5 +110,7 @@ String formatShort(int seconds) {
   final s = seconds < 0 ? 0 : seconds;
   final h = s ~/ 3600;
   final m = s % 3600 ~/ 60;
-  return h == 0 ? '${m}m' : '${h}h ${m.toString().padLeft(2, '0')}m';
+  return h == 0
+      ? l10n.homeDurationM('$m')
+      : l10n.homeDurationHm('$h', m.toString().padLeft(2, '0'));
 }

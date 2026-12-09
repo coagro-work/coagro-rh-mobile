@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/tokens.dart';
+import '../../l10n/l10n.dart';
 import 'pressable.dart';
 
 /// The search box that sits above a list: an icon, the text, and a cross to
@@ -54,7 +55,7 @@ class AppSearchField extends StatelessWidget {
               }
               return Semantics(
                 button: true,
-                label: 'Clear search',
+                label: l10n.sharedClearSearch,
                 excludeSemantics: true,
                 child: Pressable(
                   onTap: () {

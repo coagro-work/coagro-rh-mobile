@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/auth/data/auth_api.dart';
 import '../../features/auth/data/auth_models.dart';
+import '../../l10n/l10n.dart';
 import '../api/api_client.dart';
 import '../api/api_failure.dart';
 import '../api/host.dart';
@@ -102,10 +103,7 @@ class SessionController extends Notifier<Session?> {
         // The server claimed the mobile API on /health/; a login that does
         // not deliver it means something between the two is wrong.
         if (!result.hasMobileApi) {
-          throw const ApiIncompatibleServer(
-            'Signed in, but this Horilla server is missing the mobile API. '
-            'It needs updating before the app can use it.',
-          );
+          throw ApiIncompatibleServer(l10n.apiMissingMobileApi);
         }
       case ServerMode.compat:
         await api.checkCompatMinimum(host, result.accessToken);

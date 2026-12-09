@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/api/api_failure.dart';
 import '../../../core/auth/session.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/app_primitives.dart';
@@ -103,7 +104,10 @@ class _PersonalInfoScreenState extends ConsumerState<PersonalInfoScreen> {
       backgroundColor: AppColors.bg,
       body: Column(
         children: [
-          AppTopBar(title: 'Personal information', onBack: () => context.pop()),
+          AppTopBar(
+            title: l10n.employeePersonalInformation,
+            onBack: () => context.pop(),
+          ),
           Expanded(
             child: switch (info) {
               AsyncValue(:final value?) => _form(value),
@@ -114,7 +118,7 @@ class _PersonalInfoScreenState extends ConsumerState<PersonalInfoScreen> {
                     child: Text(
                       error is ApiFailure
                           ? error.message
-                          : 'Could not load your details.',
+                          : l10n.employeeLoadDetailsFailed,
                       style: AppText.body,
                     ),
                   ),
@@ -158,16 +162,16 @@ class _PersonalInfoScreenState extends ConsumerState<PersonalInfoScreen> {
                 const SizedBox(height: AppSpace.x14),
               ],
 
-              const EyebrowLabel('Contact'),
+              EyebrowLabel(l10n.employeeContact),
               const SizedBox(height: AppSpace.x10),
               _Field(
-                label: 'Phone',
+                label: l10n.employeePhone,
                 controller: _controller('phone', info.phone),
                 keyboardType: TextInputType.phone,
                 error: _fieldErrors['phone'],
               ),
               _Field(
-                label: 'Address',
+                label: l10n.employeeAddress,
                 controller: _controller('address', info.address),
                 maxLines: 2,
                 error: _fieldErrors['address'],
@@ -177,7 +181,7 @@ class _PersonalInfoScreenState extends ConsumerState<PersonalInfoScreen> {
                 children: [
                   Expanded(
                     child: _Field(
-                      label: 'City',
+                      label: l10n.employeeCity,
                       controller: _controller('city', info.city),
                       error: _fieldErrors['city'],
                     ),
@@ -185,7 +189,7 @@ class _PersonalInfoScreenState extends ConsumerState<PersonalInfoScreen> {
                   const SizedBox(width: AppSpace.x10),
                   Expanded(
                     child: _Field(
-                      label: 'Postcode',
+                      label: l10n.employeePostcode,
                       controller: _controller('zip', info.zip),
                       error: _fieldErrors['zip'],
                     ),
@@ -193,16 +197,16 @@ class _PersonalInfoScreenState extends ConsumerState<PersonalInfoScreen> {
                 ],
               ),
               _Field(
-                label: 'State',
+                label: l10n.employeeState,
                 controller: _controller('state', info.state),
                 error: _fieldErrors['state'],
               ),
 
               const SizedBox(height: AppSpace.x10),
-              const EyebrowLabel('Emergency contact'),
+              EyebrowLabel(l10n.employeeEmergencyContact),
               const SizedBox(height: AppSpace.x10),
               _Field(
-                label: 'Name',
+                label: l10n.employeeName,
                 controller: _controller(
                   'emergency_contact_name',
                   info.emergencyContactName,
@@ -210,7 +214,7 @@ class _PersonalInfoScreenState extends ConsumerState<PersonalInfoScreen> {
                 error: _fieldErrors['emergency_contact_name'],
               ),
               _Field(
-                label: 'Phone',
+                label: l10n.employeePhone,
                 controller: _controller(
                   'emergency_contact',
                   info.emergencyContact,
@@ -219,7 +223,7 @@ class _PersonalInfoScreenState extends ConsumerState<PersonalInfoScreen> {
                 error: _fieldErrors['emergency_contact'],
               ),
               _Field(
-                label: 'Relationship',
+                label: l10n.employeeRelationship,
                 controller: _controller(
                   'emergency_contact_relation',
                   info.emergencyContactRelation,
@@ -228,11 +232,7 @@ class _PersonalInfoScreenState extends ConsumerState<PersonalInfoScreen> {
               ),
 
               const SizedBox(height: AppSpace.x12),
-              Text(
-                'Your name, email and employment details are managed by HR '
-                'and cannot be changed here.',
-                style: AppText.meta,
-              ),
+              Text(l10n.employeeHrManagedNote, style: AppText.meta),
             ],
           ),
         ),
@@ -241,7 +241,7 @@ class _PersonalInfoScreenState extends ConsumerState<PersonalInfoScreen> {
           child: Padding(
             padding: const EdgeInsets.all(AppSpace.screen),
             child: AppButton(
-              label: _saving ? 'Saving…' : 'Save changes',
+              label: _saving ? l10n.employeeSaving : l10n.employeeSaveChanges,
               onPressed: _saving ? null : _save,
             ),
           ),

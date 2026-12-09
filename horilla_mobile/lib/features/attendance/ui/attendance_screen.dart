@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../../core/api/api_failure.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/app_primitives.dart';
 import '../../../shared/widgets/app_top_bar.dart';
@@ -25,7 +26,7 @@ class AttendanceScreen extends ConsumerWidget {
       body: Column(
         children: [
           AppTopBar(
-            title: 'My attendance',
+            title: l10n.attendanceTitle,
             trailing: _MonthPicker(overview: overview.value),
           ),
           Expanded(
@@ -89,7 +90,7 @@ class _AttendanceBody extends StatelessWidget {
         // day, so it is raised by tapping that day's row rather than from a
         // header that would have to ask which one.
         Text(
-          'Activity log',
+          l10n.attendanceActivityLog,
           style: AppText.cardTitle.copyWith(
             fontSize: 13.5,
             color: AppColors.ink2,
@@ -113,7 +114,7 @@ class _AttendanceBody extends StatelessWidget {
         if (days.isNotEmpty) ...[
           const SizedBox(height: AppSpace.x10),
           Text(
-            'Tap a day to request a correction.',
+            l10n.attendanceTapDayHint,
             style: AppText.meta.copyWith(color: AppColors.ink4),
           ),
         ],
@@ -136,7 +137,9 @@ class _MonthPicker extends ConsumerWidget {
 
     return Semantics(
       button: true,
-      label: 'Month, ${DateFormat('MMMM yyyy').format(selected)}',
+      label: l10n.attendanceMonthSemantics(
+        DateFormat('MMMM yyyy').format(selected),
+      ),
       excludeSemantics: true,
       child: Pressable(
         onTap: months.length < 2
@@ -221,7 +224,7 @@ class _HourAccountCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const EyebrowLabel('Hour account'),
+          EyebrowLabel(l10n.attendanceHourAccount),
           const SizedBox(height: AppSpace.x8),
           // Wrap rather than Row: at larger text the figure and its captions
           // stop fitting on one line, and the captions drop underneath.
@@ -241,10 +244,13 @@ class _HourAccountCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     if (expected != null)
-                      Text('of $expected', style: AppText.meta),
+                      Text(
+                        l10n.attendanceOfExpected(expected),
+                        style: AppText.meta,
+                      ),
                     if (account.hasOvertime && account.overtimeLabel != null)
                       Text(
-                        '+${account.overtimeLabel} OT',
+                        l10n.attendanceOvertimeShort(account.overtimeLabel!),
                         style: AppText.meta.copyWith(
                           color: AppColors.success,
                           fontWeight: FontWeight.w700,
@@ -257,10 +263,7 @@ class _HourAccountCard extends StatelessWidget {
           ),
           if (worked == null) ...[
             const SizedBox(height: AppSpace.x6),
-            Text(
-              'The server has no usable hour account for this month yet.',
-              style: AppText.meta,
-            ),
+            Text(l10n.attendanceNoHourAccount, style: AppText.meta),
           ],
           if (progress != null) ...[
             const SizedBox(height: AppSpace.x14),
@@ -277,18 +280,21 @@ class _HourAccountCard extends StatelessWidget {
           const SizedBox(height: AppSpace.x16),
           Row(
             children: [
-              _Counter(label: 'Present', value: '${data.presentDays}'),
+              _Counter(
+                label: l10n.attendancePresent,
+                value: '${data.presentDays}',
+              ),
               // Amber for a count, grey for "unknown": a dash in warning
               // colour reads as a flag rather than as missing data.
               _Counter(
-                label: 'Late in',
+                label: l10n.attendanceLateIn,
                 value: data.lateIns?.toString() ?? '—',
                 color: data.lateIns == null
                     ? AppColors.ink4
                     : AppColors.warning,
               ),
               _Counter(
-                label: 'Early out',
+                label: l10n.attendanceEarlyOut,
                 value: data.earlyOuts?.toString() ?? '—',
                 color: data.earlyOuts == null
                     ? AppColors.ink4
@@ -397,7 +403,7 @@ class _WeekChartState extends State<_WeekChart> {
             children: [
               Expanded(
                 child: Text(
-                  'This week',
+                  l10n.attendanceThisWeek,
                   style: AppText.cardTitle.copyWith(fontSize: 14),
                 ),
               ),
@@ -463,7 +469,7 @@ class _WeekChartState extends State<_WeekChart> {
                             MediaQuery.withClampedTextScaling(
                               maxScaleFactor: 1.3,
                               child: Text(
-                                DateFormat('E').format(week[i])[0],
+                                DateFormat('EEEEE').format(week[i]),
                                 style: AppText.mono.copyWith(
                                   fontSize: 10,
                                   fontWeight: FontWeight.w700,
@@ -493,8 +499,10 @@ class _WeekChartState extends State<_WeekChart> {
     return parts[0]! * 3600 + parts[1]! * 60;
   }
 
-  static String _hm(int seconds) =>
-      '${seconds ~/ 3600}h ${(seconds % 3600 ~/ 60).toString().padLeft(2, '0')}m';
+  static String _hm(int seconds) => l10n.homeDurationHm(
+    '${seconds ~/ 3600}',
+    (seconds % 3600 ~/ 60).toString().padLeft(2, '0'),
+  );
 }
 
 class _ActivityRow extends StatelessWidget {
@@ -507,13 +515,15 @@ class _ActivityRow extends StatelessWidget {
     final range = day.clockIn == null
         ? '—'
         : '${_hhmm(day.clockIn!)} — '
-              '${day.clockOut == null ? 'in progress' : _hhmm(day.clockOut!)}';
+              '${day.clockOut == null ? l10n.attendanceInProgress : _hhmm(day.clockOut!)}';
 
     return Semantics(
       button: true,
-      label:
-          '${DateFormat('EEEE d MMMM').format(day.date)}, $range, '
-          'worked ${day.workedHour ?? 'unknown'}. Request a correction.',
+      label: l10n.attendanceRowSemantics(
+        DateFormat('EEEE d MMMM').format(day.date),
+        range,
+        day.workedHour ?? l10n.attendanceUnknown,
+      ),
       excludeSemantics: true,
       child: Pressable(
         scale: 0.99,
@@ -609,12 +619,9 @@ class _EmptyActivity extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const EyebrowLabel('Nothing yet'),
+          EyebrowLabel(l10n.attendanceNothingYet),
           const SizedBox(height: AppSpace.x8),
-          Text(
-            'Your attendance will appear here once you check in.',
-            style: AppText.body,
-          ),
+          Text(l10n.attendanceEmptyBody, style: AppText.body),
         ],
       ),
     );

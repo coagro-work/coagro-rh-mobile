@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/platform_chrome.dart';
 import '../../core/theme/tokens.dart';
+import '../../l10n/l10n.dart';
 import 'pressable.dart';
 
 /// The v2 app bar: no surface, no divider -- it blends into the screen
@@ -96,7 +97,7 @@ class CircleBackButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: 'Back',
+      label: l10n.commonBack,
       excludeSemantics: true,
       child: Pressable(
         onTap: onTap,

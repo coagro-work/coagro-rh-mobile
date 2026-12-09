@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../../core/api/api_failure.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/app_primitives.dart';
 import '../../../shared/widgets/error_state_card.dart';
@@ -29,7 +30,7 @@ class PayslipDetailScreen extends ConsumerWidget {
         children: [
           AppTopBar(
             title: loaded == null
-                ? 'Payslip'
+                ? l10n.payrollPayslip
                 : DateFormat('MMMM yyyy').format(loaded.summary.endDate),
             onBack: () => context.pop(),
           ),
@@ -73,18 +74,18 @@ class _DetailBody extends StatelessWidget {
     return [
       if (detail.contractWage != null)
         (
-          detail.hourly ? 'Hourly rate' : 'Actual basic pay',
+          detail.hourly ? l10n.payrollHourlyRate : l10n.payrollActualBasicPay,
           _money(detail.contractWage!),
         ),
       if (summary.paidDays != null)
-        ('Paid days', formatDays(summary.paidDays!)),
+        (l10n.payrollPaidDays, formatDays(summary.paidDays!)),
       if (summary.unpaidDays != null)
-        ('LOP days', formatDays(summary.unpaidDays!)),
-      if (partial > 0) ('Partially paid days', formatDays(partial)),
+        (l10n.payrollLopDays, formatDays(summary.unpaidDays!)),
+      if (partial > 0) (l10n.payrollPartiallyPaidDays, formatDays(partial)),
       if (detail.basicPay != null)
-        ('Updated basic pay', _money(detail.basicPay!)),
+        (l10n.payrollUpdatedBasicPay, _money(detail.basicPay!)),
       if (detail.taxableGrossPay != null)
-        ('Taxable gross pay', _money(detail.taxableGrossPay!)),
+        (l10n.payrollTaxableGrossPay, _money(detail.taxableGrossPay!)),
     ];
   }
 
@@ -92,7 +93,7 @@ class _DetailBody extends StatelessWidget {
   /// the allowance list.
   List<PayComponent> get _earnings => [
     if (detail.basicPay != null)
-      PayComponent(title: 'Basic pay', amount: detail.basicPay!),
+      PayComponent(title: l10n.payrollBasicPay, amount: detail.basicPay!),
     ...detail.earnings,
   ];
 
@@ -109,12 +110,12 @@ class _DetailBody extends StatelessWidget {
     final leave = detail.leaveDeduction ?? 0;
     return [
       if (loss != null && !detail.lossInBasic)
-        PayComponent(title: 'Loss of pay', amount: loss),
+        PayComponent(title: l10n.payrollLossOfPay, amount: loss),
       if (leave > 0)
         PayComponent(
-          title: 'Leave payment reduction',
+          title: l10n.payrollLeavePaymentReduction,
           amount: leave,
-          note: 'Partially paid leave',
+          note: l10n.payrollPartiallyPaidLeave,
         ),
       ...detail.deductions,
     ];
@@ -144,19 +145,22 @@ class _DetailBody extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const EyebrowLabel('Net pay'),
+              EyebrowLabel(l10n.payrollNetPay),
               const SizedBox(height: AppSpace.x10),
               Text(_money(summary.netPay), style: AppText.heroNumber),
               if (summary.bankLast4 != null) ...[
                 const SizedBox(height: AppSpace.x6),
-                Text('Bank account ••${summary.bankLast4}', style: AppText.meta),
+                Text(
+                  l10n.payrollBankAccount(summary.bankLast4!),
+                  style: AppText.meta,
+                ),
               ],
               if (workings.isNotEmpty) ...[
                 const Divider(height: AppSpace.x20, color: AppColors.line2),
                 _FactRows(workings),
                 if (detail.basicPay != null)
                   Text(
-                    'The payslip is calculated on the updated basic pay.',
+                    l10n.payrollCalculatedOnUpdatedBasic,
                     style: AppText.meta,
                   ),
               ],
@@ -167,11 +171,11 @@ class _DetailBody extends StatelessWidget {
         if (earnings.isNotEmpty) ...[
           const SizedBox(height: AppSpace.x16),
           _ComponentCard(
-            label: 'Earnings',
+            label: l10n.payrollEarnings,
             labelColor: AppColors.success,
             components: earnings,
             total: summary.grossPay,
-            totalLabel: 'Gross pay',
+            totalLabel: l10n.payrollGrossPay,
             symbol: symbol,
           ),
         ],
@@ -189,22 +193,17 @@ class _DetailBody extends StatelessWidget {
         if (deductions.isNotEmpty) ...[
           const SizedBox(height: AppSpace.x12),
           _ComponentCard(
-            label: 'Deductions',
+            label: l10n.payrollDeductions,
             labelColor: AppColors.danger,
             components: deductions,
             total: summary.deduction,
-            totalLabel: 'Total deductions',
+            totalLabel: l10n.payrollTotalDeductions,
             symbol: symbol,
           ),
         ],
 
         const SizedBox(height: AppSpace.x16),
-        Text(
-          'Paid days are derived from your hour account. If something looks '
-          'wrong, raise it with payroll through the helpdesk rather than '
-          'here.',
-          style: AppText.meta,
-        ),
+        Text(l10n.payrollPaidDaysFootnote, style: AppText.meta),
       ],
     );
   }
@@ -243,8 +242,8 @@ class _SalaryAdjustments extends StatelessWidget {
                 color: AppColors.warning,
               ),
               const SizedBox(width: AppSpace.x6),
-              const EyebrowLabel(
-                'Salary adjustments',
+              EyebrowLabel(
+                l10n.payrollSalaryAdjustments,
                 color: AppColors.warning,
               ),
             ],
@@ -259,15 +258,19 @@ class _SalaryAdjustments extends StatelessWidget {
             children: [
               TableRow(
                 children: [
-                  Text('Description', style: head),
+                  Text(l10n.payrollDescription, style: head),
                   Padding(
                     padding: gap,
-                    child: Text('Days', textAlign: TextAlign.end, style: head),
+                    child: Text(
+                      l10n.payrollDays,
+                      textAlign: TextAlign.end,
+                      style: head,
+                    ),
                   ),
                   Padding(
                     padding: gap,
                     child: Text(
-                      'Amount',
+                      l10n.payrollAmount,
                       textAlign: TextAlign.end,
                       style: head,
                     ),
@@ -281,8 +284,11 @@ class _SalaryAdjustments extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Loss of pay (LOP)', style: AppText.body),
-                        Text('Deducted from basic pay', style: AppText.meta),
+                        Text(l10n.payrollLossOfPayLop, style: AppText.body),
+                        Text(
+                          l10n.payrollDeductedFromBasic,
+                          style: AppText.meta,
+                        ),
                       ],
                     ),
                   ),
@@ -362,16 +368,17 @@ class _EmployeeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rows = <(String, String)>[
-      if (summary.badgeId != null) ('Badge ID', summary.badgeId!),
-      if (summary.department != null) ('Department', summary.department!),
-      ('Period', _period),
+      if (summary.badgeId != null) (l10n.payrollBadgeId, summary.badgeId!),
+      if (summary.department != null)
+        (l10n.payrollDepartment, summary.department!),
+      (l10n.payrollPeriod, _period),
     ];
 
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const EyebrowLabel('Employee'),
+          EyebrowLabel(l10n.commonEmployee),
           const SizedBox(height: AppSpace.x8),
           Text(
             summary.employeeName!,

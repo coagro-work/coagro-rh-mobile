@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/tokens.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_primitives.dart';
 import '../../../shared/widgets/toast.dart';
@@ -80,12 +81,14 @@ class _ProfileSheet extends ConsumerWidget {
                 ),
                 const SizedBox(height: AppSpace.x16),
                 AppButton(
-                  label: 'Copy email',
+                  label: l10n.employeeCopyEmail,
                   tone: AppButtonTone.quiet,
                   icon: Icons.copy_outlined,
                   onPressed: () async {
                     await Clipboard.setData(ClipboardData(text: person.email!));
-                    ref.read(toastProvider.notifier).show('Email copied');
+                    ref
+                        .read(toastProvider.notifier)
+                        .show(l10n.employeeEmailCopied);
                     if (context.mounted) Navigator.of(context).pop();
                   },
                 ),

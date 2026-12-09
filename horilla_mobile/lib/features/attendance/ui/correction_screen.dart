@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import '../../../core/api/api_failure.dart';
 import '../../../core/auth/session.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/app_primitives.dart';
@@ -106,23 +107,19 @@ class _CorrectionScreenState extends ConsumerState<CorrectionScreen> {
     );
 
     if (correction.clockIn.isEmpty) {
-      setState(() => _error = 'Enter the time you started.');
+      setState(() => _error = l10n.attendanceErrorEnterStart);
       return;
     }
     if (!correction.timesValid) {
-      setState(() => _error = 'Use 24-hour times, for example 09:05.');
+      setState(() => _error = l10n.attendanceError24h);
       return;
     }
     if (!correction.changesTimes) {
-      setState(
-        () => _error =
-            'Nothing has changed. Change the start or finish time to ask '
-            'for a correction.',
-      );
+      setState(() => _error = l10n.attendanceErrorNothingChanged);
       return;
     }
     if (!correction.isValid) {
-      setState(() => _reasonError = 'Say what needs correcting and why.');
+      setState(() => _reasonError = l10n.attendanceErrorReason);
       return;
     }
 
@@ -152,7 +149,10 @@ class _CorrectionScreenState extends ConsumerState<CorrectionScreen> {
       backgroundColor: AppColors.bg,
       body: Column(
         children: [
-          AppTopBar(title: 'Request correction', onBack: () => context.pop()),
+          AppTopBar(
+            title: l10n.attendanceRequestCorrection,
+            onBack: () => context.pop(),
+          ),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(
@@ -179,7 +179,7 @@ class _CorrectionScreenState extends ConsumerState<CorrectionScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const EyebrowLabel('Day'),
+                      EyebrowLabel(l10n.attendanceDay),
                       const SizedBox(height: AppSpace.x6),
                       Text(
                         DateFormat('EEEE d MMMM yyyy').format(widget.day.date),
@@ -193,26 +193,25 @@ class _CorrectionScreenState extends ConsumerState<CorrectionScreen> {
                 Row(
                   children: [
                     Expanded(
-                      child: _TimeField(label: 'Started', controller: _clockIn),
+                      child: _TimeField(
+                        label: l10n.attendanceStarted,
+                        controller: _clockIn,
+                      ),
                     ),
                     const SizedBox(width: AppSpace.x10),
                     Expanded(
                       child: _TimeField(
-                        label: 'Finished',
+                        label: l10n.attendanceFinished,
                         controller: _clockOut,
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: AppSpace.x6),
-                Text(
-                  'Use 24-hour times, for example 09:05. Leave the finish '
-                  'time empty if the day is still open.',
-                  style: AppText.meta,
-                ),
+                Text(l10n.attendanceTimeHint, style: AppText.meta),
 
                 const SizedBox(height: AppSpace.x18),
-                const EyebrowLabel('Reason'),
+                EyebrowLabel(l10n.commonReason),
                 const SizedBox(height: AppSpace.x10),
                 AppCard(
                   borderColor: _reasonError == null
@@ -222,10 +221,10 @@ class _CorrectionScreenState extends ConsumerState<CorrectionScreen> {
                     controller: _reason,
                     maxLines: 4,
                     style: AppText.body,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       isDense: true,
                       border: InputBorder.none,
-                      hintText: 'What is wrong with this day?',
+                      hintText: l10n.attendanceReasonHint,
                     ),
                   ),
                 ),
@@ -238,11 +237,7 @@ class _CorrectionScreenState extends ConsumerState<CorrectionScreen> {
                 ],
 
                 const SizedBox(height: AppSpace.x12),
-                Text(
-                  'Your manager reviews corrections. The day is unchanged '
-                  'until they approve it.',
-                  style: AppText.meta,
-                ),
+                Text(l10n.attendanceManagerReviews, style: AppText.meta),
               ],
             ),
           ),
@@ -251,7 +246,9 @@ class _CorrectionScreenState extends ConsumerState<CorrectionScreen> {
             child: Padding(
               padding: const EdgeInsets.all(AppSpace.screen),
               child: AppButton(
-                label: _busy ? 'Submitting…' : 'Request correction',
+                label: _busy
+                    ? l10n.commonSubmitting
+                    : l10n.attendanceRequestCorrection,
                 onPressed: _busy || _loading ? null : _submit,
               ),
             ),

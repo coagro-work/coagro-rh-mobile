@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../../core/scope.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/app_filter_chip.dart';
 import '../../../shared/widgets/app_primitives.dart';
@@ -34,7 +35,7 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
       body: Column(
         children: [
           AppTopBar(
-            title: 'Requests',
+            title: l10n.requestsTitle,
             trailing: _MenuButton(onTap: () => _openMenu(context)),
           ),
           Expanded(
@@ -70,19 +71,19 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
         Row(
           children: [
             AppFilterChip(
-              label: 'All ${inbox.requests.length}',
+              label: l10n.requestsFilterAll(inbox.requests.length),
               selected: _filter == _Filter.all,
               onTap: () => setState(() => _filter = _Filter.all),
             ),
             const SizedBox(width: AppSpace.x8),
             AppFilterChip(
-              label: 'Pending ${inbox.open.length}',
+              label: l10n.requestsFilterPending(inbox.open.length),
               selected: _filter == _Filter.pending,
               onTap: () => setState(() => _filter = _Filter.pending),
             ),
             const SizedBox(width: AppSpace.x8),
             AppFilterChip(
-              label: 'Closed',
+              label: l10n.requestsFilterClosed,
               selected: _filter == _Filter.closed,
               onTap: () => setState(() => _filter = _Filter.closed),
             ),
@@ -141,14 +142,14 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'What do you need?',
+                l10n.requestsMenuHeading,
                 style: AppText.appBarTitle.copyWith(fontSize: 18),
               ),
               const SizedBox(height: AppSpace.x16),
               _CreateOption(
                 icon: Icons.schedule_outlined,
-                title: 'Shift / work type',
-                subtitle: 'Swap or change your work type',
+                title: l10n.requestsMenuShiftWorkType,
+                subtitle: l10n.requestsMenuShiftWorkTypeSubtitle,
                 onTap: () {
                   Navigator.of(sheetContext).pop();
                   context.push('/requests/shift-request');
@@ -157,8 +158,8 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
               const SizedBox(height: AppSpace.x10),
               _CreateOption(
                 icon: Icons.receipt_long_outlined,
-                title: 'Reimbursement',
-                subtitle: 'Claim an expense',
+                title: l10n.commonReimbursement,
+                subtitle: l10n.requestsMenuReimbursementSubtitle,
                 onTap: () {
                   Navigator.of(sheetContext).pop();
                   context.push('/requests/reimburse');
@@ -167,8 +168,8 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
               const SizedBox(height: AppSpace.x10),
               _CreateOption(
                 icon: Icons.devices_outlined,
-                title: 'Asset',
-                subtitle: 'Laptop, monitor…',
+                title: l10n.requestsKindAsset,
+                subtitle: l10n.requestsMenuAssetSubtitle,
                 onTap: () {
                   Navigator.of(sheetContext).pop();
                   context.push('/requests/asset');
@@ -184,8 +185,8 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
               if (Modules.leave)
                 _CreateOption(
                   icon: Icons.beach_access_outlined,
-                  title: 'Apply for leave',
-                  subtitle: 'Take time off',
+                  title: l10n.requestsMenuApplyLeave,
+                  subtitle: l10n.requestsMenuApplyLeaveSubtitle,
                   onTap: () {
                     Navigator.of(sheetContext).pop();
                     // Leave lives on the Time tab, as it does from Home.
@@ -197,8 +198,8 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
               if (Modules.payroll)
                 _CreateOption(
                   icon: Icons.payments_outlined,
-                  title: 'Payslips',
-                  subtitle: 'See what you were paid',
+                  title: l10n.requestsMenuPayslips,
+                  subtitle: l10n.requestsMenuPayslipsSubtitle,
                   onTap: () {
                     Navigator.of(sheetContext).pop();
                     context.push('/requests/payslips');
@@ -222,7 +223,7 @@ class _MenuButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: 'Menu',
+      label: l10n.requestsMenuButton,
       excludeSemantics: true,
       child: Pressable(
         onTap: onTap,
@@ -368,9 +369,9 @@ class _EmptyRequests extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final message = switch (filter) {
-      _Filter.pending => 'Nothing is waiting on anyone.',
-      _Filter.closed => 'No closed requests yet.',
-      _Filter.all => 'You have not raised any requests.',
+      _Filter.pending => l10n.requestsEmptyPending,
+      _Filter.closed => l10n.requestsEmptyClosed,
+      _Filter.all => l10n.requestsEmptyAll,
     };
 
     return AppCard(child: Text(message, style: AppText.body));

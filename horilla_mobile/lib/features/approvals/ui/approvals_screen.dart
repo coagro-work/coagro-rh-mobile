@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/api/api_failure.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/app_filter_chip.dart';
@@ -38,11 +39,14 @@ class _ApprovalsScreenState extends ConsumerState<ApprovalsScreen> {
       body: Column(
         children: [
           AppTopBar(
-            title: 'Approvals',
+            title: l10n.approvalsTitle,
             onBack: () =>
                 context.canPop() ? context.pop() : context.go('/team'),
             trailing: pending > 0
-                ? StatusChip('$pending pending', tone: StatusTone.warning)
+                ? StatusChip(
+                    l10n.approvalsPendingCount(pending),
+                    tone: StatusTone.warning,
+                  )
                 : null,
           ),
           Expanded(
@@ -221,7 +225,7 @@ class _ApprovalCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: AppButton(
-                    label: 'Approve',
+                    label: l10n.commonApprove,
                     compact: true,
                     onPressed: onApprove,
                   ),
@@ -229,7 +233,7 @@ class _ApprovalCard extends StatelessWidget {
                 const SizedBox(width: AppSpace.x10),
                 Expanded(
                   child: AppButton(
-                    label: 'Reject',
+                    label: l10n.commonReject,
                     compact: true,
                     tone: AppButtonTone.outlinedDanger,
                     onPressed: onReject,
@@ -238,14 +242,15 @@ class _ApprovalCard extends StatelessWidget {
               ],
             )
           else ...[
-            AppButton(label: 'Approve', compact: true, onPressed: onApprove),
+            AppButton(
+              label: l10n.commonApprove,
+              compact: true,
+              onPressed: onApprove,
+            ),
             const SizedBox(height: AppSpace.x6),
             // Said rather than hidden, so a manager looking for Reject knows
             // where it went.
-            Text(
-              'To reject this one, use the Horilla web app.',
-              style: AppText.meta,
-            ),
+            Text(l10n.approvalsRejectOnWebApp, style: AppText.meta),
           ],
         ],
       ),
@@ -254,9 +259,11 @@ class _ApprovalCard extends StatelessWidget {
 
   static String _age(DateTime submitted) {
     final elapsed = DateTime.now().difference(submitted);
-    if (elapsed.inMinutes < 60) return '${elapsed.inMinutes.clamp(1, 59)}m';
-    if (elapsed.inHours < 24) return '${elapsed.inHours}h';
-    return '${elapsed.inDays}d';
+    if (elapsed.inMinutes < 60) {
+      return l10n.approvalsAgeMinutes(elapsed.inMinutes.clamp(1, 59));
+    }
+    if (elapsed.inHours < 24) return l10n.approvalsAgeHours(elapsed.inHours);
+    return l10n.approvalsAgeDays(elapsed.inDays);
   }
 }
 
@@ -279,10 +286,10 @@ class _AllCaughtUp extends StatelessWidget {
             child: const Icon(Icons.check, color: AppColors.success),
           ),
           const SizedBox(height: AppSpace.x12),
-          Text('All caught up', style: AppText.cardTitle),
+          Text(l10n.approvalsAllCaughtUp, style: AppText.cardTitle),
           const SizedBox(height: AppSpace.x4),
           Text(
-            'Nothing is waiting on you in this view.',
+            l10n.approvalsNothingWaiting,
             textAlign: TextAlign.center,
             style: AppText.meta,
           ),

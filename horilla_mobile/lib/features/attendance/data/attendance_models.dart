@@ -6,6 +6,8 @@
 /// to the server's formatting does not silently disagree with the web.
 library;
 
+import '../../../l10n/l10n.dart';
+
 /// The monthly hour account, `AttendanceOverTime` server-side.
 class HourAccount {
   const HourAccount({
@@ -65,7 +67,10 @@ class HourAccount {
   static String? _label(String value) {
     final m = _minutes(value);
     if (m == null) return null;
-    return '${m ~/ 60}h ${(m % 60).toString().padLeft(2, '0')}m';
+    return l10n.homeDurationHm(
+      '${m ~/ 60}',
+      (m % 60).toString().padLeft(2, '0'),
+    );
   }
 
   static bool _isZero(String value) =>

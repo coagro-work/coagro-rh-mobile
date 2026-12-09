@@ -14,6 +14,7 @@ import 'package:local_auth/local_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../theme/tokens.dart';
+import '../../l10n/l10n.dart';
 import '../../shared/widgets/app_button.dart';
 import '../../shared/widgets/horilla_mark.dart';
 import '../../shared/widgets/pressable.dart';
@@ -166,7 +167,7 @@ class _BiometricGateState extends ConsumerState<BiometricGate>
       final ok = await ref
           .read(localAuthProvider)
           .authenticate(
-            localizedReason: 'Unlock Horilla HR',
+            localizedReason: l10n.lockReason,
             options: const AuthenticationOptions(stickyAuth: true),
           );
       if (ok && mounted) setState(() => _locked = false);
@@ -200,19 +201,19 @@ class _BiometricGateState extends ConsumerState<BiometricGate>
                 const HorillaMark(size: 56),
                 const SizedBox(height: AppSpace.x20),
                 Text(
-                  'Signed in as ${session.user.fullName}',
+                  l10n.lockSignedInAs(session.user.fullName),
                   textAlign: TextAlign.center,
                   style: AppText.body.copyWith(color: AppColors.surface),
                 ),
                 const SizedBox(height: AppSpace.x20),
-                AppButton(label: 'Unlock', onPressed: _unlock),
+                AppButton(label: l10n.lockUnlock, onPressed: _unlock),
                 const SizedBox(height: AppSpace.x16),
                 // Never a dead end: biometric hardware fails, or someone
                 // re-enrolled a fingerprint and the prompt keeps declining.
                 Pressable(
                   onTap: () => ref.read(sessionProvider.notifier).signOut(),
                   child: Text(
-                    'Sign out instead',
+                    l10n.lockSignOutInstead,
                     style: AppText.body.copyWith(color: AppColors.ink4),
                   ),
                 ),

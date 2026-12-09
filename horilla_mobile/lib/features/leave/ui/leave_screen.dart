@@ -9,6 +9,7 @@ import '../../../core/api/api_failure.dart';
 import '../../../core/fresh_data.dart';
 import '../../../core/scope.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/app_primitives.dart';
@@ -40,7 +41,7 @@ class _LeaveView extends ConsumerWidget {
       body: Column(
         children: [
           AppTopBar(
-            title: 'Leave',
+            title: l10n.commonLeave,
             onBack: () =>
                 context.canPop() ? context.pop() : context.go('/time'),
           ),
@@ -98,15 +99,14 @@ class _LeaveBody extends StatelessWidget {
         if (carried > 0) ...[
           const SizedBox(height: AppSpace.x10),
           Text(
-            'Includes ${formatDays(carried)} carried-forward '
-            '${carried == 1 ? 'day' : 'days'}, shown lighter on each ring.',
+            l10n.leaveCarriedNote(carried, formatDays(carried)),
             style: AppText.meta,
           ),
         ],
 
         const SizedBox(height: AppSpace.x16),
         AppButton(
-          label: 'Apply for leave',
+          label: l10n.leaveApplyForLeave,
           onPressed: () => context.push('/time/leave/apply'),
         ),
         const SizedBox(height: AppSpace.x12),
@@ -120,11 +120,14 @@ class _LeaveBody extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Allocation request',
+                      l10n.leaveAllocationRequest,
                       style: AppText.cardTitle.copyWith(fontSize: 14),
                     ),
                     const SizedBox(height: 2),
-                    Text('Ask HR for extra days', style: AppText.meta),
+                    Text(
+                      l10n.leaveAllocationRequestSubtitle,
+                      style: AppText.meta,
+                    ),
                   ],
                 ),
               ),
@@ -138,7 +141,7 @@ class _LeaveBody extends StatelessWidget {
         ],
 
         const SizedBox(height: AppSpace.x20),
-        _Heading('My requests'),
+        _Heading(l10n.leaveMyRequests),
         const SizedBox(height: AppSpace.x10),
         if (data.requests.isEmpty)
           const _EmptyRequests()
@@ -150,7 +153,7 @@ class _LeaveBody extends StatelessWidget {
 
         if (data.holidays.isNotEmpty) ...[
           const SizedBox(height: AppSpace.x10),
-          _Heading('Upcoming holidays'),
+          _Heading(l10n.leaveUpcomingHolidays),
           const SizedBox(height: AppSpace.x10),
           AppCard(
             padding: EdgeInsets.zero,
@@ -202,18 +205,18 @@ class _CompOffCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Comp-off',
+                  l10n.leaveCompOff,
                   style: AppText.cardTitle.copyWith(
                     fontSize: 14,
                     color: AppColors.ink3,
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text('Encash extra hours worked', style: AppText.meta),
+                Text(l10n.leaveCompOffSubtitle, style: AppText.meta),
               ],
             ),
           ),
-          Text('Coming soon', style: AppText.meta),
+          Text(l10n.leaveComingSoon, style: AppText.meta),
         ],
       ),
     );
@@ -282,9 +285,9 @@ class _BalanceCard extends StatelessWidget {
       // rather than being merged with its neighbours.
       container: true,
       label:
-          '${balance.type.name}: ${formatDays(total)} '
-          '${total == 1 ? 'day' : 'days'} available'
-          '${carried > 0 ? ', ${formatDays(carried)} carried forward' : ''}',
+          '${balance.type.name}: '
+          '${l10n.leaveDaysAvailableCount(total, formatDays(total))}'
+          '${carried > 0 ? ', ${l10n.leaveCarriedForward(carried, formatDays(carried))}' : ''}',
       excludeSemantics: true,
       child: AppCard(
         padding: const EdgeInsets.fromLTRB(10, 16, 10, 14),
@@ -325,7 +328,9 @@ class _BalanceCard extends StatelessWidget {
               style: AppText.cardTitle.copyWith(fontSize: 13),
             ),
             Text(
-              carried > 0 ? '+${formatDays(carried)} carried' : 'days left',
+              carried > 0
+                  ? l10n.leaveBalanceCarried(carried, formatDays(carried))
+                  : l10n.leaveBalanceDaysLeft,
               textAlign: TextAlign.center,
               style: AppText.mono.copyWith(fontSize: 10, color: AppColors.ink4),
             ),
@@ -402,13 +407,12 @@ class _RequestCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  request.type?.name ?? 'Leave',
+                  request.type?.name ?? l10n.commonLeave,
                   style: AppText.cardTitle.copyWith(fontSize: 14.5),
                 ),
                 const SizedBox(height: AppSpace.x4),
                 Text(
-                  '$range · ${formatDays(request.requestedDays)} '
-                  '${request.requestedDays == 1 ? 'day' : 'days'}',
+                  '$range · ${l10n.leaveDayCount(request.requestedDays, formatDays(request.requestedDays))}',
                   style: AppText.body.copyWith(
                     fontSize: 12.5,
                     color: AppColors.ink2,
@@ -469,7 +473,7 @@ class _HolidayRow extends StatelessWidget {
 /// trailing `.0` is noise on every whole number.
 String formatDays(double days) {
   if (days == days.roundToDouble()) return days.toStringAsFixed(0);
-  return days.toStringAsFixed(1);
+  return localDecimal(days.toStringAsFixed(1));
 }
 
 class _NoBalances extends StatelessWidget {
@@ -481,13 +485,9 @@ class _NoBalances extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const EyebrowLabel('No leave assigned'),
+          EyebrowLabel(l10n.leaveNoBalancesTitle),
           const SizedBox(height: AppSpace.x8),
-          Text(
-            'No leave types have been assigned to you yet. Your HR team sets '
-            'these up.',
-            style: AppText.body,
-          ),
+          Text(l10n.leaveNoBalancesBody, style: AppText.body),
         ],
       ),
     );
@@ -499,9 +499,7 @@ class _EmptyRequests extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppCard(
-      child: Text('You have not requested any leave.', style: AppText.body),
-    );
+    return AppCard(child: Text(l10n.leaveNoRequests, style: AppText.body));
   }
 }
 

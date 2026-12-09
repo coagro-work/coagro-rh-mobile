@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import '../../../core/api/api_failure.dart';
 import '../../../core/auth/session.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_top_bar.dart';
 import '../../../shared/widgets/hold_to_confirm_button.dart';
@@ -113,7 +114,9 @@ class _PunchScreenState extends ConsumerState<PunchScreen> {
       ref
           .read(toastProvider.notifier)
           .show(
-            widget.isClockingIn ? 'Checked in at $at' : 'Checked out at $at',
+            widget.isClockingIn
+                ? l10n.punchCheckedInAt(at)
+                : l10n.punchCheckedOutAt(at),
           );
       if (!mounted) return;
       setState(() => _confirmedAt = at);
@@ -139,7 +142,7 @@ class _PunchScreenState extends ConsumerState<PunchScreen> {
   @override
   Widget build(BuildContext context) {
     final preparation = _preparation;
-    final verb = widget.isClockingIn ? 'Check in' : 'Check out';
+    final verb = widget.isClockingIn ? l10n.punchCheckIn : l10n.punchCheckOut;
     final ready = (preparation?.canSubmit ?? false) && !_submitting;
     final worked = widget.today.workedSeconds;
     final confirmedAt = _confirmedAt;
@@ -181,24 +184,24 @@ class _PunchScreenState extends ConsumerState<PunchScreen> {
                   _Summary(
                     rows: [
                       if (!widget.isClockingIn)
-                        ('Checked in', widget.clockInTime ?? '—'),
+                        (l10n.punchSummaryCheckedIn, widget.clockInTime ?? '—'),
                       if (!widget.isClockingIn)
-                        ('Worked so far', formatHm(worked)),
+                        (l10n.punchWorkedSoFar, formatHm(worked)),
                       (
-                        'Break',
+                        l10n.punchBreak,
                         widget.today.breakSeconds == null
                             ? '—'
                             : formatShort(widget.today.breakSeconds!),
                       ),
-                      ('Location check', _fenceLabel(preparation)),
+                      (l10n.punchLocationCheck, _fenceLabel(preparation)),
                       if (_publicAddress(preparation) != null)
-                        ('Your public IP', _publicAddress(preparation)!),
+                        (l10n.punchPublicIp, _publicAddress(preparation)!),
                       if (_onNetwork(preparation) != null)
                         (
-                          'Network',
+                          l10n.punchNetwork,
                           _onNetwork(preparation)!
-                              ? 'On an allowed network'
-                              : 'Not on an allowed network',
+                              ? l10n.punchOnAllowedNetwork
+                              : l10n.punchNotOnAllowedNetwork,
                         ),
                     ],
                   ),
@@ -206,11 +209,8 @@ class _PunchScreenState extends ConsumerState<PunchScreen> {
                   const SizedBox(height: AppSpace.x16),
                   Text(
                     widget.isClockingIn
-                        ? 'Your punch is recorded by the server, which checks '
-                              'your location again when it arrives.'
-                        : 'Punching out records ${formatHm(worked)} against your '
-                              'hour account. Biometric device records reconcile '
-                              'with it later.',
+                        ? l10n.punchInNote
+                        : l10n.punchOutNote(formatHm(worked)),
                     style: AppText.body.copyWith(
                       fontSize: 12.5,
                       color: AppColors.onDark2,
@@ -220,7 +220,7 @@ class _PunchScreenState extends ConsumerState<PunchScreen> {
                   if (_error != null) ...[
                     const SizedBox(height: AppSpace.x14),
                     _Banner(
-                      text: "Your punch did not register. ${_error!}",
+                      text: l10n.punchDidNotRegister(_error!),
                       background: AppColors.dangerBg,
                       ink: AppColors.danger,
                     ),
@@ -229,21 +229,24 @@ class _PunchScreenState extends ConsumerState<PunchScreen> {
                   const SizedBox(height: AppSpace.x20),
                   if (widget.isClockingIn)
                     AppButton(
-                      label: _submitting ? 'Recording…' : 'Check in',
+                      label: _submitting
+                          ? l10n.punchRecording
+                          : l10n.punchCheckIn,
                       tone: AppButtonTone.onDark,
                       onPressed: ready ? _confirmThenSubmit : null,
                     )
                   else ...[
                     HoldToConfirmButton(
-                      label: _submitting ? 'Recording…' : 'Hold to check out',
-                      holdingLabel: 'Keep holding…',
+                      label: _submitting
+                          ? l10n.punchRecording
+                          : l10n.punchHoldToCheckOut,
+                      holdingLabel: l10n.punchKeepHolding,
                       enabled: ready,
                       onConfirmed: _confirmThenSubmit,
                     ),
                     const SizedBox(height: AppSpace.x12),
                     Text(
-                      'Press and hold for a second — prevents accidental '
-                      'punches',
+                      l10n.punchHoldHint,
                       textAlign: TextAlign.center,
                       style: AppText.meta.copyWith(color: AppColors.onDark2),
                     ),
@@ -252,7 +255,7 @@ class _PunchScreenState extends ConsumerState<PunchScreen> {
                   Center(
                     child: Semantics(
                       button: true,
-                      label: 'Not now',
+                      label: l10n.punchNotNow,
                       excludeSemantics: true,
                       child: Pressable(
                         onTap: () => context.pop(),
@@ -264,7 +267,7 @@ class _PunchScreenState extends ConsumerState<PunchScreen> {
                                 horizontal: AppSpace.x16,
                               ),
                               child: Text(
-                                'Not now',
+                                l10n.punchNotNow,
                                 style: AppText.body.copyWith(
                                   fontSize: 14,
                                   color: AppColors.onDark2,
@@ -294,19 +297,19 @@ class _PunchScreenState extends ConsumerState<PunchScreen> {
       (preparation?.geofence ?? widget.geofence).onNetwork;
 
   String _fenceLabel(PunchPreparation? preparation) {
-    if (preparation == null) return 'Checking…';
+    if (preparation == null) return l10n.punchChecking;
     final geofence = preparation.geofence ?? widget.geofence;
     if (!geofence.requiredFor(clockingIn: widget.isClockingIn)) {
-      return 'Not required';
+      return l10n.punchNotRequired;
     }
     final fence = preparation.fence;
-    if (fence == null) return 'Location needed';
+    if (fence == null) return l10n.punchLocationNeeded;
     if (fence.severalSites && fence.siteName != null) {
       return fence.isInside
-          ? 'Inside ${fence.siteName}'
-          : 'Outside every place';
+          ? l10n.punchInsideSite(fence.siteName!)
+          : l10n.punchOutsideEveryPlace;
     }
-    return fence.isInside ? 'Inside the fence' : 'Outside the fence';
+    return fence.isInside ? l10n.punchInsideFence : l10n.punchOutsideFence;
   }
 }
 
@@ -326,10 +329,12 @@ class _ConfirmedView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final label = isClockingIn ? 'Checked in' : 'Checked out';
+    final label = isClockingIn ? l10n.punchCheckedIn : l10n.punchCheckedOut;
     return Semantics(
       liveRegion: true,
-      label: '$label at $at',
+      label: isClockingIn
+          ? l10n.punchCheckedInAt(at)
+          : l10n.punchCheckedOutAt(at),
       child: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -354,7 +359,7 @@ class _ConfirmedView extends StatelessWidget {
             ),
             const SizedBox(height: AppSpace.x6),
             Text(
-              'at $at',
+              l10n.punchAtTime(at),
               style: AppText.mono.copyWith(
                 fontSize: 14,
                 color: AppColors.onDark2,
@@ -381,13 +386,13 @@ class _LocationPanel extends StatelessWidget {
 
     final String headline;
     if (p == null) {
-      headline = 'Checking your location…';
+      headline = l10n.punchCheckingLocation;
     } else if (fence != null) {
       headline = fence.description;
     } else if (p.blockedReason == null) {
-      headline = 'No location check required here';
+      headline = l10n.punchNoLocationCheck;
     } else {
-      headline = 'Location needed';
+      headline = l10n.punchLocationNeeded;
     }
 
     return Semantics(
@@ -421,8 +426,8 @@ class _LocationPanel extends StatelessWidget {
                   if (p?.coordinates != null) ...[
                     const SizedBox(height: AppSpace.x10),
                     Text(
-                      '${_deg(p!.coordinates!.latitude, 'N', 'S')}, '
-                      '${_deg(p.coordinates!.longitude, 'E', 'W')}',
+                      '${_deg(p!.coordinates!.latitude, l10n.punchNorth, l10n.punchSouth)}, '
+                      '${_deg(p.coordinates!.longitude, l10n.punchEast, l10n.punchWest)}',
                       style: AppText.mono.copyWith(
                         fontSize: 11,
                         color: AppColors.onDark2,
@@ -449,7 +454,8 @@ class _LocationPanel extends StatelessWidget {
   }
 
   static String _deg(double value, String positive, String negative) =>
-      '${value.abs().toStringAsFixed(4)}° ${value >= 0 ? positive : negative}';
+      '${NumberFormat('0.0000').format(value.abs())}° '
+      '${value >= 0 ? positive : negative}';
 }
 
 class _StripePainter extends CustomPainter {

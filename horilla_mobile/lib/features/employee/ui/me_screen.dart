@@ -7,6 +7,7 @@ import '../../../core/api/server_mode.dart';
 import '../../../core/auth/biometric_lock.dart';
 import '../../../core/auth/session.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/app_primitives.dart';
 import '../../../shared/widgets/app_top_bar.dart';
@@ -35,10 +36,10 @@ class MeScreen extends ConsumerWidget {
       body: Column(
         children: [
           AppTopBar(
-            title: 'Me',
+            title: l10n.employeeMeTitle,
             trailing: canEdit
                 ? TopBarAction(
-                    label: 'Edit',
+                    label: l10n.commonEdit,
                     onTap: () => context.push('/me/personal-information'),
                   )
                 : null,
@@ -63,7 +64,7 @@ class MeScreen extends ConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              session?.user.fullName ?? 'Signed out',
+                              session?.user.fullName ?? l10n.employeeSignedOut,
                               style: AppText.appBarTitle.copyWith(
                                 fontSize: 18,
                                 letterSpacing: -0.3,
@@ -88,12 +89,7 @@ class MeScreen extends ConsumerWidget {
                   // the person, or support -- is left guessing why.
                   AppCard(
                     padding: const EdgeInsets.all(AppSpace.x12),
-                    child: Text(
-                      'Connected to an older Horilla release. Sign-in '
-                      'expires sooner, and leave requests can only be '
-                      'rejected on the web.',
-                      style: AppText.meta,
-                    ),
+                    child: Text(l10n.employeeCompatNotice, style: AppText.meta),
                   ),
                 ],
 
@@ -106,7 +102,7 @@ class MeScreen extends ConsumerWidget {
                     borderColor: AppColors.warningBorder,
                     padding: const EdgeInsets.all(AppSpace.x12),
                     child: Text(
-                      'This connection is not encrypted.',
+                      l10n.employeeNotEncrypted,
                       style: AppText.meta.copyWith(
                         color: AppColors.warningInk,
                         fontWeight: FontWeight.w600,
@@ -121,31 +117,31 @@ class MeScreen extends ConsumerWidget {
                   child: Column(
                     children: [
                       _Row(
-                        label: 'Personal information',
+                        label: l10n.employeePersonalInformation,
                         // Offered only when the server says self-service
                         // editing is on. A form that always fails is worse
                         // than no form.
-                        value: canEdit ? null : 'HR-owned',
+                        value: canEdit ? null : l10n.employeeHrOwned,
                         onTap: canEdit
                             ? () => context.push('/me/personal-information')
                             : null,
                       ),
                       const Divider(height: 1, color: AppColors.line2),
                       _Row(
-                        label: 'Notifications',
+                        label: l10n.employeeNotifications,
                         onTap: () => context.go('/home/notifications'),
                       ),
                       if (session != null && session.faceDetectionEnabled) ...[
                         const Divider(height: 1, color: AppColors.line2),
                         _Row(
-                          label: 'Face ID enrolment',
+                          label: l10n.faceEnrolmentTitle,
                           onTap: () => context.push('/me/face-enrolment'),
                         ),
                       ],
                       if (biometricAvailable) ...[
                         const Divider(height: 1, color: AppColors.line2),
                         _SwitchRow(
-                          label: 'Biometric unlock',
+                          label: l10n.employeeBiometricUnlock,
                           value: biometricEnabled,
                           onChanged: (value) => ref
                               .read(biometricEnabledProvider.notifier)
@@ -154,12 +150,12 @@ class MeScreen extends ConsumerWidget {
                       ],
                       const Divider(height: 1, color: AppColors.line2),
                       _Row(
-                        label: 'Server',
+                        label: l10n.employeeServer,
                         value: _hostOnly(session?.host) ?? '—',
                       ),
                       const Divider(height: 1, color: AppColors.line2),
                       _Row(
-                        label: 'Sign out',
+                        label: l10n.employeeSignOut,
                         valueColor: AppColors.danger,
                         onTap: () =>
                             ref.read(sessionProvider.notifier).signOut(),
@@ -175,14 +171,9 @@ class MeScreen extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const EyebrowLabel('In this version'),
+                      EyebrowLabel(l10n.employeeInThisVersion),
                       const SizedBox(height: AppSpace.x8),
-                      Text(
-                        'Attendance, leave, payslips, requests and your team '
-                        'directory. Helpdesk is in the Horilla web app for '
-                        'now.',
-                        style: AppText.body,
-                      ),
+                      Text(l10n.employeeVersionScope, style: AppText.body),
                     ],
                   ),
                 ),
@@ -213,9 +204,9 @@ class MeScreen extends ConsumerWidget {
       host == null ? null : Uri.tryParse(host)?.host;
 
   String _roleLabel(String? role) => switch (role) {
-    'hrexec' => 'HR executive',
-    'manager' => 'Manager',
-    _ => 'Employee',
+    'hrexec' => l10n.employeeRoleHrExecutive,
+    'manager' => l10n.employeeRoleManager,
+    _ => l10n.commonEmployee,
   };
 }
 

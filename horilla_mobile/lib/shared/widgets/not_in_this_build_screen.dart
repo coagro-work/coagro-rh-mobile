@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/theme/tokens.dart';
+import '../../l10n/l10n.dart';
 import 'app_card.dart';
 import 'app_primitives.dart';
 import 'app_top_bar.dart';
@@ -34,13 +35,9 @@ class NotInThisBuildScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const EyebrowLabel('Not available yet'),
+                  EyebrowLabel(l10n.sharedNotAvailableYet),
                   const SizedBox(height: AppSpace.x8),
-                  Text(
-                    '$title is not part of this version of the app. '
-                    'Use the Horilla web app for now.',
-                    style: AppText.body,
-                  ),
+                  Text(l10n.sharedNotInThisBuild(title), style: AppText.body),
                 ],
               ),
             ),

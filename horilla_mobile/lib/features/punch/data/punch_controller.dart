@@ -12,6 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_failure.dart';
 import '../../../core/auth/session.dart';
+import '../../../l10n/l10n.dart';
 import '../../attendance/data/attendance_api.dart';
 import '../../home/data/home_api.dart';
 import '../../home/data/home_models.dart';
@@ -53,14 +54,16 @@ class PunchPreparation {
   String? get blockedReason {
     if (locationFailure != null) return locationFailure!.message;
     if (fence != null && !fence!.isInside) {
-      final action = isClockingIn ? 'in' : 'out';
-      if (fence!.severalSites && fence!.siteName != null) {
-        return 'You are ${formatDistance(fence!.metresOutside)} from the '
-            'nearest place you can clock $action from (${fence!.siteName}). '
-            'Move closer to clock $action.';
+      final distance = formatDistance(fence!.metresOutside);
+      final site = fence!.siteName;
+      if (fence!.severalSites && site != null) {
+        return isClockingIn
+            ? l10n.punchBlockedNearestIn(distance, site)
+            : l10n.punchBlockedNearestOut(distance, site);
       }
-      return 'You are ${formatDistance(fence!.metresOutside)} outside your '
-          'workplace. Move closer to clock $action.';
+      return isClockingIn
+          ? l10n.punchBlockedOutsideIn(distance)
+          : l10n.punchBlockedOutsideOut(distance);
     }
     return null;
   }

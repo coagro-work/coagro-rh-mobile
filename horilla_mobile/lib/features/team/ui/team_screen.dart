@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import '../../../core/api/api_failure.dart';
 import '../../../core/auth/session.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/app_primitives.dart';
 import '../../../shared/widgets/app_top_bar.dart';
@@ -32,17 +33,19 @@ class TeamScreen extends ConsumerWidget {
       body: Column(
         children: [
           AppTopBar(
-            title: 'My team',
+            title: l10n.teamMyTeam,
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 TopBarAction(
-                  label: 'Directory',
+                  label: l10n.employeeDirectory,
                   onTap: () => context.push('/team/directory'),
                 ),
                 const SizedBox(width: AppSpace.x8),
                 TopBarAction(
-                  label: pending > 0 ? 'Approvals · $pending' : 'Approvals',
+                  label: pending > 0
+                      ? l10n.teamApprovalsCount(pending)
+                      : l10n.teamApprovals,
                   onTap: () => context.push('/team/approvals'),
                 ),
               ],
@@ -89,13 +92,7 @@ class _TeamBody extends StatelessWidget {
       return ListView(
         padding: const EdgeInsets.all(AppSpace.screen),
         children: [
-          AppCard(
-            child: Text(
-              'No one reports to you yet. Your team appears here once HR '
-              'sets you as their reporting manager.',
-              style: AppText.body,
-            ),
-          ),
+          AppCard(child: Text(l10n.teamNoReports, style: AppText.body)),
         ],
       );
     }
@@ -113,21 +110,21 @@ class _TeamBody extends StatelessWidget {
             children: [
               Expanded(
                 child: StatTile(
-                  label: 'Checked in',
+                  label: TeamState.checkedIn.label,
                   value: '${team.count(TeamState.checkedIn)}',
                   valueColor: AppColors.success,
                 ),
               ),
               Expanded(
                 child: StatTile(
-                  label: 'On leave',
+                  label: TeamState.onLeave.label,
                   value: '${team.count(TeamState.onLeave)}',
                   valueColor: AppColors.warningInk,
                 ),
               ),
               Expanded(
                 child: StatTile(
-                  label: 'Not in',
+                  label: TeamState.notIn.label,
                   value: '${team.count(TeamState.notIn)}',
                   valueColor: AppColors.danger,
                 ),
@@ -136,7 +133,7 @@ class _TeamBody extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpace.x20),
-        const SectionHeader(title: 'Today'),
+        SectionHeader(title: l10n.teamToday),
         const SizedBox(height: AppSpace.x10),
         AppCard(
           padding: EdgeInsets.zero,
@@ -166,7 +163,7 @@ class _MemberRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final subtitle = switch (member.state) {
-      TeamState.onLeave => member.leaveType ?? 'On leave',
+      TeamState.onLeave => member.leaveType ?? TeamState.onLeave.label,
       _ => member.jobPosition ?? member.state.label,
     };
 
@@ -241,7 +238,7 @@ class _ClashCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Leave clash · week of $weekOf',
+            l10n.teamLeaveClash(weekOf),
             style: AppText.cardTitle.copyWith(fontSize: 14),
           ),
           const SizedBox(height: AppSpace.x12),
@@ -256,9 +253,11 @@ class _ClashCard extends StatelessWidget {
           const SizedBox(height: AppSpace.x10),
           Text(
             worst == null
-                ? 'No day this week has more than one person off.'
-                : '${DateFormat('EEEE').format(worst.date)}: '
-                      '${worst.off.join(', ')} off. Coverage is thin that day.',
+                ? l10n.teamNoClash
+                : l10n.teamClashDay(
+                    DateFormat('EEEE').format(worst.date),
+                    worst.off.join(', '),
+                  ),
             style: AppText.meta.copyWith(
               color: worst == null ? AppColors.ink3 : AppColors.danger,
               fontWeight: worst == null ? null : FontWeight.w600,
@@ -285,9 +284,7 @@ class _DayBlock extends StatelessWidget {
         : (AppColors.bg, AppColors.ink4);
 
     return Semantics(
-      label:
-          '${DateFormat('EEEE').format(day.date)}: '
-          '$off ${off == 1 ? 'person' : 'people'} off',
+      label: l10n.teamDayOffSemantics(DateFormat('EEEE').format(day.date), off),
       excludeSemantics: true,
       child: Column(
         children: [

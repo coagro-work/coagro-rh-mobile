@@ -6,6 +6,8 @@
 /// once, here, and tested.
 library;
 
+import '../../l10n/l10n.dart';
+
 /// Cleartext policy.
 ///
 /// `http://` is permitted, but only for private addresses — LAN and
@@ -59,7 +61,7 @@ bool isPrivateHost(String hostname) {
 HostNormalisationResult normaliseHost(String input) {
   var text = input.trim();
   if (text.isEmpty) {
-    return const HostNormalisationResult.failure('Enter your server address.');
+    return HostNormalisationResult.failure(l10n.apiHostEmpty);
   }
 
   // Default to https. Never silently downgrade.
@@ -67,21 +69,16 @@ HostNormalisationResult normaliseHost(String input) {
 
   final uri = Uri.tryParse(text);
   if (uri == null || uri.host.isEmpty) {
-    return const HostNormalisationResult.failure(
-      "That doesn't look like a server address.",
-    );
+    return HostNormalisationResult.failure(l10n.apiHostInvalid);
   }
 
   final scheme = uri.scheme.toLowerCase();
   if (scheme != 'http' && scheme != 'https') {
-    return const HostNormalisationResult.failure('Use http:// or https://');
+    return HostNormalisationResult.failure(l10n.apiHostScheme);
   }
 
   if (scheme == 'http' && !isPrivateHost(uri.host)) {
-    return const HostNormalisationResult.failure(
-      'Public servers must use https:// — http is only allowed on a local '
-      'network.',
-    );
+    return HostNormalisationResult.failure(l10n.apiHostPublicHttp);
   }
 
   final port = uri.hasPort ? ':${uri.port}' : '';

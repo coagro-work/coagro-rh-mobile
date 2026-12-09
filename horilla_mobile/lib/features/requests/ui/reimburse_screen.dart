@@ -7,6 +7,7 @@ import '../../../core/api/api_failure.dart';
 import '../../../core/api/attachment.dart';
 import '../../../core/auth/session.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/app_primitives.dart';
@@ -64,14 +65,14 @@ class _ReimburseScreenState extends ConsumerState<ReimburseScreen> {
 
     final title = _title.text.trim();
     if (title.isEmpty) {
-      setState(() => _titleError = 'Say what this is for.');
+      setState(() => _titleError = l10n.requestsReimburseTitleError);
       return;
     }
     // The numeric keypad follows the device locale, so some users can only
     // type a comma as the decimal separator.
     final amount = double.tryParse(_amount.text.trim().replaceAll(',', '.'));
     if (amount == null || amount <= 0) {
-      setState(() => _amountError = 'Enter the amount you paid.');
+      setState(() => _amountError = l10n.requestsReimburseAmountError);
       return;
     }
 
@@ -89,7 +90,7 @@ class _ReimburseScreenState extends ConsumerState<ReimburseScreen> {
             session.user.id,
           );
       ref.invalidate(requestInboxProvider);
-      ref.read(toastProvider.notifier).show('Reimbursement claim submitted');
+      ref.read(toastProvider.notifier).show(l10n.requestsReimburseSubmitted);
       if (mounted) context.pop(true);
     } on ApiFailure catch (failure) {
       if (mounted) setState(() => _error = failure.message);
@@ -104,7 +105,10 @@ class _ReimburseScreenState extends ConsumerState<ReimburseScreen> {
       backgroundColor: AppColors.bg,
       body: Column(
         children: [
-          AppTopBar(title: 'Reimbursement claim', onBack: () => context.pop()),
+          AppTopBar(
+            title: l10n.requestsReimburseTitle,
+            onBack: () => context.pop(),
+          ),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(
@@ -126,15 +130,15 @@ class _ReimburseScreenState extends ConsumerState<ReimburseScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const EyebrowLabel('What is it for'),
+                      EyebrowLabel(l10n.requestsReimburseWhatFor),
                       TextField(
                         controller: _title,
                         style: AppText.body.copyWith(fontSize: 14),
-                        decoration: const InputDecoration(
+                        decoration: InputDecoration(
                           isDense: true,
                           border: InputBorder.none,
-                          contentPadding: EdgeInsets.only(top: 8),
-                          hintText: 'Client dinner, taxi, supplies…',
+                          contentPadding: const EdgeInsets.only(top: 8),
+                          hintText: l10n.requestsReimburseWhatForHint,
                         ),
                       ),
                     ],
@@ -156,7 +160,7 @@ class _ReimburseScreenState extends ConsumerState<ReimburseScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const EyebrowLabel('Amount'),
+                      EyebrowLabel(l10n.requestsReimburseAmount),
                       const SizedBox(height: AppSpace.x6),
                       TextField(
                         controller: _amount,
@@ -187,7 +191,7 @@ class _ReimburseScreenState extends ConsumerState<ReimburseScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const EyebrowLabel('Date incurred'),
+                      EyebrowLabel(l10n.requestsReimburseDate),
                       Text(
                         DateFormat('EEE d MMM yyyy').format(_incurredOn),
                         style: AppText.cardTitle.copyWith(
@@ -207,7 +211,9 @@ class _ReimburseScreenState extends ConsumerState<ReimburseScreen> {
 
                 const SizedBox(height: AppSpace.x20),
                 AppButton(
-                  label: _busy ? 'Submitting…' : 'Submit claim',
+                  label: _busy
+                      ? l10n.commonSubmitting
+                      : l10n.requestsReimburseSubmit,
                   onPressed: _busy ? null : _submit,
                 ),
               ],

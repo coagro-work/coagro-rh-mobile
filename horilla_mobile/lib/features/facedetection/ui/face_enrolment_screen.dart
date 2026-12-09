@@ -15,6 +15,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/api/api_failure.dart';
 import '../../../core/auth/session.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_top_bar.dart';
 import '../../../shared/widgets/toast.dart';
@@ -90,7 +91,7 @@ class _FaceEnrolmentScreenState extends ConsumerState<FaceEnrolmentScreen> {
       }
     } catch (_) {
       if (mounted) {
-        setState(() => _error = 'Could not take the photo. Try again.');
+        setState(() => _error = l10n.faceTakePhotoFailed);
       }
     }
   }
@@ -116,7 +117,7 @@ class _FaceEnrolmentScreenState extends ConsumerState<FaceEnrolmentScreen> {
       await ref
           .read(facedetectionApiProvider)
           .uploadReference(session.host, bytes);
-      ref.read(toastProvider.notifier).show('Reference photo saved');
+      ref.read(toastProvider.notifier).show(l10n.faceReferenceSaved);
       if (mounted) context.pop(true);
     } on ApiFailure catch (failure) {
       if (mounted) setState(() => _error = failure.message);
@@ -137,7 +138,10 @@ class _FaceEnrolmentScreenState extends ConsumerState<FaceEnrolmentScreen> {
       backgroundColor: AppColors.bg,
       body: Column(
         children: [
-          AppTopBar(title: 'Face ID enrolment', onBack: () => context.pop()),
+          AppTopBar(
+            title: l10n.faceEnrolmentTitle,
+            onBack: () => context.pop(),
+          ),
           Expanded(child: _body()),
         ],
       ),
@@ -155,8 +159,7 @@ class _FaceEnrolmentScreenState extends ConsumerState<FaceEnrolmentScreen> {
             Padding(
               padding: const EdgeInsets.all(AppSpace.x20),
               child: Text(
-                'This photo is stored for HR review and is not used to '
-                'verify your identity automatically.',
+                l10n.faceStoredForReview,
                 textAlign: TextAlign.center,
                 style: AppText.meta,
               ),
@@ -184,7 +187,7 @@ class _FaceEnrolmentScreenState extends ConsumerState<FaceEnrolmentScreen> {
               ),
             Padding(
               padding: const EdgeInsets.all(AppSpace.x20),
-              child: AppButton(label: 'Take photo', onPressed: _capture),
+              child: AppButton(label: l10n.faceTakePhoto, onPressed: _capture),
             ),
           ],
         );
@@ -218,7 +221,7 @@ class _FaceEnrolmentScreenState extends ConsumerState<FaceEnrolmentScreen> {
                 children: [
                   Expanded(
                     child: AppButton(
-                      label: 'Retake',
+                      label: l10n.faceRetake,
                       tone: AppButtonTone.quiet,
                       onPressed: _uploading ? null : _retake,
                     ),
@@ -226,7 +229,9 @@ class _FaceEnrolmentScreenState extends ConsumerState<FaceEnrolmentScreen> {
                   const SizedBox(width: AppSpace.x12),
                   Expanded(
                     child: AppButton(
-                      label: _uploading ? 'Saving…' : 'Use this photo',
+                      label: _uploading
+                          ? l10n.employeeSaving
+                          : l10n.faceUsePhoto,
                       onPressed: _uploading ? null : _confirm,
                     ),
                   ),
@@ -236,12 +241,9 @@ class _FaceEnrolmentScreenState extends ConsumerState<FaceEnrolmentScreen> {
           ],
         );
       case _Status.denied:
-        return _fallback(
-          'Camera access is off for Horilla HR. Turn it on in Settings to '
-          'enrol a reference photo.',
-        );
+        return _fallback(l10n.faceCameraOffEnrol);
       case _Status.unavailable:
-        return _fallback('No usable camera was found on this device.');
+        return _fallback(l10n.faceNoCamera);
     }
   }
 

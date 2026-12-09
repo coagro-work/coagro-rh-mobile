@@ -264,7 +264,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   Center(
                     child: Semantics(
                       button: true,
-                      label: 'Server ${hostLabel ?? 'not set'}, change server',
+                      label: l10n.signInServerSemantics(
+                        hostLabel ?? l10n.signInServerNotSet,
+                      ),
                       excludeSemantics: true,
                       child: Pressable(
                         onTap: () =>

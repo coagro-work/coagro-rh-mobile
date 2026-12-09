@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 import '../../../core/api/api_failure.dart';
 import '../../../core/fresh_data.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/app_primitives.dart';
 import '../../../shared/widgets/app_top_bar.dart';
@@ -21,8 +22,10 @@ class PayslipsScreen extends StatelessWidget {
 
   /// Opening it again shows the payslips as they are now.
   @override
-  Widget build(BuildContext context) =>
-      RefreshOnOpen(providers: [payslipsProvider], child: const _PayslipsView());
+  Widget build(BuildContext context) => RefreshOnOpen(
+    providers: [payslipsProvider],
+    child: const _PayslipsView(),
+  );
 }
 
 class _PayslipsView extends ConsumerStatefulWidget {
@@ -90,7 +93,7 @@ class _PayslipsViewState extends ConsumerState<_PayslipsView> {
       body: Column(
         children: [
           AppTopBar(
-            title: 'Payroll',
+            title: l10n.payrollTitle,
             onBack: () =>
                 context.canPop() ? context.pop() : context.go('/home'),
           ),
@@ -104,7 +107,7 @@ class _PayslipsViewState extends ConsumerState<_PayslipsView> {
             child: AppSearchField(
               controller: _search,
               onChanged: _onSearchChanged,
-              hint: 'Search by name or badge ID',
+              hint: l10n.payrollSearchHint,
             ),
           ),
           Expanded(
@@ -180,14 +183,12 @@ class _PayslipsBody extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                EyebrowLabel(searching ? 'No matches' : 'No payslips yet'),
+                EyebrowLabel(
+                  searching ? l10n.payrollNoMatches : l10n.payrollEmptyTitle,
+                ),
                 const SizedBox(height: AppSpace.x8),
                 Text(
-                  searching
-                      ? 'No payslips matched that search. Check the spelling, '
-                            'or try a first or last name on its own.'
-                      : 'Payslips appear here once payroll has been run for '
-                            'you.',
+                  searching ? l10n.payrollNoMatchesBody : l10n.payrollEmptyBody,
                   style: AppText.body,
                 ),
               ],
@@ -216,9 +217,9 @@ class _PayslipsBody extends StatelessWidget {
         if (rows.isNotEmpty) ...[
           if (latest != null) const SizedBox(height: AppSpace.x20),
           if (searching)
-            EyebrowLabel('$total ${total == 1 ? 'payslip' : 'payslips'}')
+            EyebrowLabel(l10n.payrollPayslipCount(total))
           else
-            const SectionHeader(title: 'Earlier payslips'),
+            SectionHeader(title: l10n.payrollEarlierPayslips),
           const SizedBox(height: AppSpace.x12),
           AppCard(
             padding: EdgeInsets.zero,
@@ -239,7 +240,7 @@ class _PayslipsBody extends StatelessWidget {
           const SizedBox(height: AppSpace.x12),
           Semantics(
             button: true,
-            label: 'Try loading more payslips again',
+            label: l10n.payrollRetryMoreSemantics,
             excludeSemantics: true,
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
@@ -248,7 +249,7 @@ class _PayslipsBody extends StatelessWidget {
                 height: kMinHitTarget,
                 child: Center(
                   child: Text(
-                    'Could not load more. Tap to try again.',
+                    l10n.payrollLoadMoreFailed,
                     style: AppText.meta.copyWith(color: AppColors.danger),
                   ),
                 ),
@@ -282,7 +283,9 @@ class _LatestPayslipHero extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'LATEST · ${DateFormat('MMMM yyyy').format(payslip.endDate).toUpperCase()}',
+              l10n.payrollLatest(
+                DateFormat('MMMM yyyy').format(payslip.endDate).toUpperCase(),
+              ),
               style: AppText.eyebrow.copyWith(color: AppColors.onDark2),
             ),
             if (payslip.employeeName != null) ...[
@@ -305,8 +308,8 @@ class _LatestPayslipHero extends StatelessWidget {
             const SizedBox(height: AppSpace.x4),
             Text(
               payslip.bankLast4 == null
-                  ? 'Net pay'
-                  : 'Net pay · ••${payslip.bankLast4}',
+                  ? l10n.payrollNetPay
+                  : l10n.payrollNetPayBank(payslip.bankLast4!),
               style: AppText.meta.copyWith(color: AppColors.onDark2),
             ),
             const SizedBox(height: AppSpace.x18),
@@ -314,14 +317,14 @@ class _LatestPayslipHero extends StatelessWidget {
               children: [
                 Expanded(
                   child: _InsetTile(
-                    label: 'Gross',
+                    label: l10n.payrollGross,
                     value: Money(payslip.grossPay, symbol: symbol).formatted,
                   ),
                 ),
                 const SizedBox(width: AppSpace.x10),
                 Expanded(
                   child: _InsetTile(
-                    label: 'Deductions',
+                    label: l10n.payrollDeductions,
                     value: Money(payslip.deduction, symbol: symbol).formatted,
                   ),
                 ),

@@ -42,6 +42,7 @@ import '../../features/requests/ui/requests_screen.dart';
 import '../../features/requests/ui/shift_request_screen.dart';
 import '../../features/shell/ui/app_shell.dart';
 import '../../features/team/ui/team_screen.dart';
+import '../../l10n/l10n.dart';
 import '../fresh_data.dart';
 import '../scope.dart';
 import '../../shared/widgets/not_in_this_build_screen.dart';
@@ -194,13 +195,13 @@ GoRouter buildRouter({
                 path: '/requests',
                 builder: (context, state) => Modules.requests
                     ? const RequestsScreen()
-                    : const NotInThisBuildScreen(title: 'Requests'),
+                    : NotInThisBuildScreen(title: l10n.tabRequests),
                 routes: [
                   GoRoute(
                     path: 'payslips',
                     builder: (context, state) => Modules.payroll
                         ? const PayslipsScreen()
-                        : const NotInThisBuildScreen(title: 'Payslips'),
+                        : NotInThisBuildScreen(title: l10n.routerPayslips),
                     routes: [
                       GoRoute(
                         path: ':id',
@@ -212,7 +213,7 @@ GoRouter buildRouter({
                                     ) ??
                                     0,
                               )
-                            : const NotInThisBuildScreen(title: 'Payslip'),
+                            : NotInThisBuildScreen(title: l10n.routerPayslip),
                       ),
                     ],
                   ),
@@ -237,7 +238,7 @@ GoRouter buildRouter({
                   GoRoute(
                     path: 'helpdesk',
                     builder: (context, state) =>
-                        const NotInThisBuildScreen(title: 'Helpdesk'),
+                        NotInThisBuildScreen(title: l10n.routerHelpdesk),
                   ),
                 ],
               ),
@@ -251,7 +252,7 @@ GoRouter buildRouter({
                 // directory, which is all this tab ever was for them.
                 builder: (context, state) => Modules.employee
                     ? const TeamTab()
-                    : const NotInThisBuildScreen(title: 'Team'),
+                    : NotInThisBuildScreen(title: l10n.tabTeam),
                 routes: [
                   GoRoute(
                     path: 'approvals',

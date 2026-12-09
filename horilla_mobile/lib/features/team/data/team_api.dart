@@ -23,6 +23,7 @@ import 'package:intl/intl.dart';
 import '../../../core/api/api_failure.dart';
 import '../../../core/api/server_mode.dart';
 import '../../../core/auth/session.dart';
+import '../../../l10n/l10n.dart';
 import 'compat_team_api.dart';
 import 'team_models.dart';
 
@@ -78,7 +79,7 @@ class TeamApi {
       leaves.add(
         TeamLeave(
           employeeId: id,
-          name: name.isEmpty ? (names[id] ?? 'Employee') : name,
+          name: name.isEmpty ? (names[id] ?? l10n.commonEmployee) : name,
           start: start,
           end: end!,
           type: type is Map && type['name'] is String

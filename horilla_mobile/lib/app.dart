@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'l10n/app_localizations.dart';
+import 'l10n/l10n.dart';
 
 import 'core/auth/biometric_lock.dart';
 import 'core/auth/session.dart';
@@ -75,6 +75,7 @@ class _AppRouterState extends ConsumerState<_AppRouter> {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
+      locale: appLocale,
       supportedLocales: AppL10n.supportedLocales,
       routerConfig: _router,
       // One host for the whole app, so a toast raised on one screen survives

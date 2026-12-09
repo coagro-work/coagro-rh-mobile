@@ -11,31 +11,57 @@ library;
 
 import 'package:intl/intl.dart';
 
+import '../../../l10n/l10n.dart';
+
 enum ApprovalFilter {
-  all('All'),
-  leave('Leave'),
-  workType('Work type'),
-  expense('Expense'),
-  attendance('Attendance');
+  all,
+  leave,
+  workType,
+  expense,
+  attendance;
 
-  const ApprovalFilter(this.label);
-
-  final String label;
+  String get label => switch (this) {
+    ApprovalFilter.all => l10n.approvalsFilterAll,
+    ApprovalFilter.leave => l10n.commonLeave,
+    ApprovalFilter.workType => l10n.commonWorkType,
+    ApprovalFilter.expense => l10n.approvalsFilterExpense,
+    ApprovalFilter.attendance => l10n.approvalsFilterAttendance,
+  };
 }
 
 enum ApprovalKind {
-  leave('Leave', ApprovalFilter.leave),
-  leaveCancellation('Leave cancellation', ApprovalFilter.leave),
-  allocation('Leave allocation', ApprovalFilter.leave),
-  attendance('Attendance fix', ApprovalFilter.attendance),
-  shift('Shift change', ApprovalFilter.workType),
-  workType('Work type', ApprovalFilter.workType),
-  reimbursement('Reimbursement', ApprovalFilter.expense);
+  leave(ApprovalFilter.leave),
+  leaveCancellation(ApprovalFilter.leave),
+  allocation(ApprovalFilter.leave),
+  attendance(ApprovalFilter.attendance),
+  shift(ApprovalFilter.workType),
+  workType(ApprovalFilter.workType),
+  reimbursement(ApprovalFilter.expense);
 
-  const ApprovalKind(this.label, this.filter);
+  const ApprovalKind(this.filter);
 
-  final String label;
   final ApprovalFilter filter;
+
+  String get label => switch (this) {
+    ApprovalKind.leave => l10n.commonLeave,
+    ApprovalKind.leaveCancellation => l10n.approvalsKindLeaveCancellation,
+    ApprovalKind.allocation => l10n.approvalsKindAllocation,
+    ApprovalKind.attendance => l10n.approvalsKindAttendance,
+    ApprovalKind.shift => l10n.approvalsKindShift,
+    ApprovalKind.workType => l10n.commonWorkType,
+    ApprovalKind.reimbursement => l10n.commonReimbursement,
+  };
+
+  /// "3 leave", "1 shift change" -- one entry of the Home band's summary.
+  String count(int n) => switch (this) {
+    ApprovalKind.leave => l10n.approvalsCountLeave(n),
+    ApprovalKind.leaveCancellation => l10n.approvalsCountLeaveCancellation(n),
+    ApprovalKind.allocation => l10n.approvalsCountAllocation(n),
+    ApprovalKind.attendance => l10n.approvalsCountAttendance(n),
+    ApprovalKind.shift => l10n.approvalsCountShift(n),
+    ApprovalKind.workType => l10n.approvalsCountWorkType(n),
+    ApprovalKind.reimbursement => l10n.approvalsCountReimbursement(n),
+  };
 }
 
 class ApprovalItem {
@@ -101,15 +127,14 @@ class ApprovalItem {
       employeeId: employee.$1,
       name: employee.$2,
       ask: [
-        _nestedName(v['leave_type_id']) ?? 'Leave',
+        _nestedName(v['leave_type_id']) ?? l10n.commonLeave,
         if (start != null) _range(start, end),
         if (days != null) _days(days),
       ].join(' · '),
       warning: _joined([
         if (clashes is int && clashes > 0)
-          'Overlaps $clashes approved '
-              '${clashes == 1 ? 'leave' : 'leaves'} in the team.',
-        if (!canReject) 'To reject this request, use Horilla on the web.',
+          l10n.approvalsOverlapWarning(clashes),
+        if (!canReject) l10n.approvalsRejectOnWeb,
       ]),
       canReject: canReject,
     );
@@ -135,11 +160,13 @@ class ApprovalItem {
       employeeId: employee.$1,
       name: employee.$2,
       ask: [
-        'Cancel ${_nestedName(v['leave_type_id']) ?? 'leave'}',
+        l10n.approvalsCancelLeave(
+          _nestedName(v['leave_type_id']) ?? l10n.approvalsLeaveLower,
+        ),
         if (start != null) _range(start, end),
         if (days != null) _days(days),
       ].join(' \u00b7 '),
-      warning: 'The leave stays approved until this is decided.',
+      warning: l10n.approvalsCancellationWarning,
     );
   }
 
@@ -154,7 +181,7 @@ class ApprovalItem {
       employeeId: employee.$1,
       name: employee.$2,
       ask: [
-        _nestedName(v['leave_type_id']) ?? 'Leave',
+        _nestedName(v['leave_type_id']) ?? l10n.commonLeave,
         if (days != null) '+${_days(days)}',
       ].join(' · '),
       reason: _text(v['description']),
@@ -177,7 +204,9 @@ class ApprovalItem {
       employeeId: employeeId,
       name: _flatName(v),
       ask: [
-        date == null ? 'Correction' : 'Correction for ${_day.format(date)}',
+        date == null
+            ? l10n.approvalsCorrection
+            : l10n.approvalsCorrectionFor(_day.format(date)),
         if (inTime != null) '$inTime–${outTime ?? '…'}',
       ].join(' · '),
       reason: _text(v['request_description']),
@@ -220,7 +249,7 @@ class ApprovalItem {
         from == null ? (to ?? kind.label) : '$from → ${to ?? '?'}',
         if (start != null)
           permanent
-              ? 'from ${_day.format(start)}, permanent'
+              ? l10n.approvalsFromPermanent(_day.format(start))
               : _range(start, till),
       ].join(' · '),
       reason: _text(v['description']),
@@ -242,9 +271,9 @@ class ApprovalItem {
       kind: ApprovalKind.reimbursement,
       id: _int(v['id']),
       employeeId: employeeId,
-      name: _text(v['employee_full_name']) ?? 'Employee',
+      name: _text(v['employee_full_name']) ?? l10n.commonEmployee,
       ask: [
-        _text(v['title']) ?? 'Reimbursement',
+        _text(v['title']) ?? l10n.commonReimbursement,
         if (amount != null) '${currencySymbol ?? ''}${_money(amount)}',
       ].join(' · '),
       reason: _text(v['description']),
@@ -259,7 +288,7 @@ class ApprovalItem {
     if (v is! Map<String, dynamic>) return null;
     final id = v['id'];
     if (id is! int) return null;
-    return (id, _text(v['full_name']) ?? 'Employee');
+    return (id, _text(v['full_name']) ?? l10n.commonEmployee);
   }
 
   static String? _nestedName(Object? v) =>
@@ -270,7 +299,7 @@ class ApprovalItem {
       _text(v['employee_first_name']),
       _text(v['employee_last_name']),
     ].whereType<String>().join(' ');
-    return name.isEmpty ? 'Employee' : name;
+    return name.isEmpty ? l10n.commonEmployee : name;
   }
 
   static String? _text(Object? v) =>
@@ -301,14 +330,15 @@ class ApprovalItem {
       a.year == b.year && a.month == b.month && a.day == b.day;
 
   static String _days(double d) {
-    final text = d == d.roundToDouble()
-        ? d.toStringAsFixed(0)
-        : d.toStringAsFixed(1);
-    return '$text ${d == 1 ? 'day' : 'days'}';
+    final text = localDecimal(
+      d == d.roundToDouble() ? d.toStringAsFixed(0) : d.toStringAsFixed(1),
+    );
+    return d == 1 ? l10n.approvalsOneDay : l10n.approvalsDays(text);
   }
 
-  static String _money(double d) =>
-      d == d.roundToDouble() ? d.toStringAsFixed(0) : d.toStringAsFixed(2);
+  static String _money(double d) => localDecimal(
+    d == d.roundToDouble() ? d.toStringAsFixed(0) : d.toStringAsFixed(2),
+  );
 }
 
 /// Everything waiting on this manager, newest first.
@@ -331,24 +361,23 @@ class ApprovalInbox {
   /// "3 leave · 1 shift change" -- the Home band's subline. The three
   /// largest kinds only, so it stays one line when everything is pending.
   String summary() {
-    final counts = <String, int>{};
+    final counts = <ApprovalKind, int>{};
     for (final item in items) {
-      final label = item.kind.label.toLowerCase();
-      counts[label] = (counts[label] ?? 0) + 1;
+      counts[item.kind] = (counts[item.kind] ?? 0) + 1;
     }
     return summarizeCounts(counts);
   }
 }
 
 /// Shared by [ApprovalInbox.summary] and [PendingApprovals.summary]: the
-/// three largest labels, then "N more" for the rest, so it stays one line
+/// three largest kinds, then "N more" for the rest, so it stays one line
 /// however many kinds are actually pending.
-String summarizeCounts(Map<String, int> counts) {
+String summarizeCounts(Map<ApprovalKind, int> counts) {
   final ranked = counts.entries.where((e) => e.value > 0).toList()
     ..sort((a, b) => b.value.compareTo(a.value));
-  final shown = ranked.take(3).map((e) => '${e.value} ${e.key}');
+  final shown = ranked.take(3).map((e) => e.key.count(e.value));
   final rest = ranked.skip(3).fold<int>(0, (sum, e) => sum + e.value);
-  return [...shown, if (rest > 0) '$rest more'].join(' · ');
+  return [...shown, if (rest > 0) l10n.approvalsSummaryMore(rest)].join(' · ');
 }
 
 /// The Home aggregate's cheap stand-in for a full [ApprovalInbox] fetch --
@@ -382,8 +411,5 @@ class PendingApprovals {
     return PendingApprovals(total: total, byKind: byKind);
   }
 
-  String summary() => summarizeCounts({
-    for (final MapEntry(:key, :value) in byKind.entries)
-      key.label.toLowerCase(): value,
-  });
+  String summary() => summarizeCounts(byKind);
 }

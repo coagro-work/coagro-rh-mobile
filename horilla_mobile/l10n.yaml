@@ -1,7 +1,7 @@
-# English only for v1, but every user-facing string goes through the
-# localisation system from the first screen. Retrofitting i18n across 32
-# screens later is a miserable project; doing it now costs a few days and
-# means a translation can be added without touching a single widget.
+# Every user-facing string goes through the localisation system.
+# app_en.arb is the template (the source strings, and the language the tests
+# run in); app_pt.arb is pt-BR, the language the app runs in -- see
+# lib/l10n/l10n.dart. Add a language by adding app_<code>.arb.
 arb-dir: lib/l10n
 template-arb-file: app_en.arb
 output-localization-file: app_localizations.dart

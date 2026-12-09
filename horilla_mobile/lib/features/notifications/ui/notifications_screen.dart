@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import '../../../core/api/api_failure.dart';
 import '../../../core/fresh_data.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/app_primitives.dart';
 import '../../../shared/widgets/error_state_card.dart';
@@ -37,11 +38,11 @@ class _NotificationsView extends ConsumerWidget {
       body: Column(
         children: [
           AppTopBar(
-            title: 'Notifications',
+            title: l10n.notificationsTitle,
             onBack: () => context.pop(),
             trailing: unread > 0
                 ? TopBarAction(
-                    label: 'Mark read',
+                    label: l10n.notificationsMarkRead,
                     onTap: () => markAllNotificationsRead(ref),
                   )
                 : null,
@@ -97,13 +98,9 @@ class _InboxBody extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const EyebrowLabel('Nothing new'),
+                EyebrowLabel(l10n.notificationsEmptyTitle),
                 const SizedBox(height: AppSpace.x8),
-                Text(
-                  "You'll hear about leave decisions, requests and "
-                  'announcements here.',
-                  style: AppText.body,
-                ),
+                Text(l10n.notificationsEmptyBody, style: AppText.body),
               ],
             ),
           ),
@@ -120,13 +117,13 @@ class _InboxBody extends ConsumerWidget {
       ),
       children: [
         if (inbox.today.isNotEmpty) ...[
-          const EyebrowLabel('Today'),
+          EyebrowLabel(l10n.notificationsToday),
           const SizedBox(height: AppSpace.x10),
           _Group(notifications: inbox.today, today: true),
         ],
         if (inbox.earlier.isNotEmpty) ...[
           if (inbox.today.isNotEmpty) const SizedBox(height: AppSpace.x20),
-          const EyebrowLabel('Earlier'),
+          EyebrowLabel(l10n.notificationsEarlier),
           const SizedBox(height: AppSpace.x10),
           _Group(notifications: inbox.earlier, today: false),
         ],
@@ -170,7 +167,9 @@ class _NotificationRow extends ConsumerWidget {
 
     return Semantics(
       button: true,
-      label: unread ? 'Unread: ${notification.verb}' : notification.verb,
+      label: unread
+          ? l10n.notificationsUnread(notification.verb)
+          : notification.verb,
       excludeSemantics: true,
       child: AppCard(
         // Read ones recede: lighter border, no lift.

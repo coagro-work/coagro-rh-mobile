@@ -4,6 +4,7 @@ library;
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/tokens.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/app_primitives.dart';
 import '../../../shared/widgets/pressable.dart';
@@ -36,19 +37,19 @@ class RoleBand extends StatelessWidget {
         AppColors.ink,
         AppColors.ink,
         AppColors.surface,
-        'HR desk · $count ${count == 1 ? 'item' : 'items'}',
+        l10n.homeHrDeskItems(count),
       ),
       'manager' => (
         AppColors.warningBg,
         AppColors.warningBorder,
         AppColors.warningInk,
-        '$count ${count == 1 ? 'request needs' : 'requests need'} you',
+        l10n.homeRequestsNeedYou(count),
       ),
       _ => (
         AppColors.infoBg,
         AppColors.infoBorder,
         AppColors.infoInk,
-        'Your onboarding is in progress',
+        l10n.homeOnboardingInProgress,
       ),
     };
 
@@ -197,12 +198,12 @@ class OnLeaveToday extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'On leave today',
+                  l10n.homeOnLeaveToday,
                   style: AppText.cardTitle.copyWith(fontSize: 13),
                 ),
               ),
               Text(
-                '$n ${n == 1 ? 'person' : 'people'} →',
+                l10n.homePeopleCount(n),
                 style: AppText.meta.copyWith(fontSize: 11),
               ),
             ],
@@ -253,7 +254,7 @@ class AnnouncementCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Expanded(child: EyebrowLabel('Latest announcement')),
+              Expanded(child: EyebrowLabel(l10n.homeLatestAnnouncement)),
               if (onSeeAll != null)
                 Semantics(
                   button: true,
@@ -264,7 +265,7 @@ class AnnouncementCard extends StatelessWidget {
                       // Grows the tap target; the text alone is ~16pt tall.
                       padding: const EdgeInsets.symmetric(vertical: 8),
                       child: Text(
-                        'See all',
+                        l10n.homeSeeAll,
                         style: AppText.meta.copyWith(
                           color: AppColors.brandStrong,
                           fontWeight: FontWeight.w600,

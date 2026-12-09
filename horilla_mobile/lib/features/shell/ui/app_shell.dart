@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/fresh_data.dart';
 import '../../../core/scope.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/app_bottom_nav.dart';
 
 /// Chrome around the tab branches.
@@ -22,12 +23,24 @@ class AppShell extends ConsumerStatefulWidget {
   final StatefulNavigationShell navigationShell;
 
   /// Every branch, in router order. `enabled` decides whether it gets a tab.
-  static const branches = [
-    (label: 'Home', icon: Icons.home_outlined, enabled: true),
-    (label: 'Time', icon: Icons.schedule_outlined, enabled: Modules.attendance),
-    (label: 'Requests', icon: Icons.inbox_outlined, enabled: Modules.requests),
-    (label: 'Team', icon: Icons.group_outlined, enabled: Modules.employee),
-    (label: 'Me', icon: Icons.person_outline, enabled: true),
+  static List<({String label, IconData icon, bool enabled})> get branches => [
+    (label: l10n.tabHome, icon: Icons.home_outlined, enabled: true),
+    (
+      label: l10n.tabTime,
+      icon: Icons.schedule_outlined,
+      enabled: Modules.attendance,
+    ),
+    (
+      label: l10n.tabRequests,
+      icon: Icons.inbox_outlined,
+      enabled: Modules.requests,
+    ),
+    (
+      label: l10n.tabTeam,
+      icon: Icons.group_outlined,
+      enabled: Modules.employee,
+    ),
+    (label: l10n.tabMe, icon: Icons.person_outline, enabled: true),
   ];
 
   /// Router branch indices that currently have a tab.

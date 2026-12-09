@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/api/api_failure.dart';
 import '../../../core/auth/session.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/app_primitives.dart';
@@ -48,7 +49,7 @@ class _LeaveAllocationScreenState extends ConsumerState<LeaveAllocationScreen> {
     });
 
     if (selected == null) {
-      setState(() => _error = 'Choose a leave type.');
+      setState(() => _error = l10n.leaveChooseType);
       return;
     }
 
@@ -59,7 +60,7 @@ class _LeaveAllocationScreenState extends ConsumerState<LeaveAllocationScreen> {
     );
 
     if (!request.isValid) {
-      setState(() => _reasonError = 'Say why you need these days.');
+      setState(() => _reasonError = l10n.leaveAllocationReasonRequired);
       return;
     }
     if (session == null) return;
@@ -72,10 +73,7 @@ class _LeaveAllocationScreenState extends ConsumerState<LeaveAllocationScreen> {
       ref.invalidate(leaveOverviewProvider);
       ref
           .read(toastProvider.notifier)
-          .show(
-            'Sent to HR · ${formatDays(_days)} '
-            '${_days == 1 ? 'day' : 'days'} requested',
-          );
+          .show(l10n.leaveAllocationSent(_days, formatDays(_days)));
       if (mounted) context.pop(true);
     } on ApiFailure catch (failure) {
       if (!mounted) return;
@@ -102,7 +100,10 @@ class _LeaveAllocationScreenState extends ConsumerState<LeaveAllocationScreen> {
       backgroundColor: AppColors.bg,
       body: Column(
         children: [
-          AppTopBar(title: 'Allocation request', onBack: () => context.pop()),
+          AppTopBar(
+            title: l10n.leaveAllocationRequest,
+            onBack: () => context.pop(),
+          ),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(
@@ -130,7 +131,7 @@ class _LeaveAllocationScreenState extends ConsumerState<LeaveAllocationScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const EyebrowLabel('Leave type'),
+                      EyebrowLabel(l10n.leaveTypeLabel),
                       const SizedBox(height: AppSpace.x10),
                       Wrap(
                         spacing: AppSpace.x8,
@@ -151,12 +152,10 @@ class _LeaveAllocationScreenState extends ConsumerState<LeaveAllocationScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const EyebrowLabel('Days requested'),
+                                EyebrowLabel(l10n.leaveAllocationDaysRequested),
                                 const SizedBox(height: AppSpace.x6),
                                 Text(
-                                  _days == _days.roundToDouble()
-                                      ? _days.toStringAsFixed(0)
-                                      : _days.toStringAsFixed(1),
+                                  formatDays(_days),
                                   style: AppText.statValue.copyWith(
                                     fontSize: 26,
                                   ),
@@ -166,7 +165,7 @@ class _LeaveAllocationScreenState extends ConsumerState<LeaveAllocationScreen> {
                           ),
                           _Stepper(
                             icon: Icons.remove,
-                            label: 'Fewer days',
+                            label: l10n.leaveAllocationFewerDays,
                             // Half-day steps, and never below half a day: a
                             // request for zero days is not a request.
                             onTap: _days > 0.5
@@ -176,7 +175,7 @@ class _LeaveAllocationScreenState extends ConsumerState<LeaveAllocationScreen> {
                           const SizedBox(width: AppSpace.x8),
                           _Stepper(
                             icon: Icons.add,
-                            label: 'More days',
+                            label: l10n.leaveAllocationMoreDays,
                             onTap: () => setState(() => _days += 0.5),
                           ),
                         ],
@@ -189,10 +188,10 @@ class _LeaveAllocationScreenState extends ConsumerState<LeaveAllocationScreen> {
                       // ticket waiting to happen.
                       Text(
                         _selected == null
-                            ? 'Approved by HR, not your manager.'
-                            : 'Current balance '
-                                  '${formatDays(_selected!.totalDays)} days · '
-                                  'approved by HR, not your manager.',
+                            ? l10n.leaveAllocationApprovedByHr
+                            : l10n.leaveAllocationCurrentBalance(
+                                formatDays(_selected!.totalDays),
+                              ),
                         style: AppText.meta.copyWith(fontSize: 12),
                       ),
                     ],
@@ -207,17 +206,17 @@ class _LeaveAllocationScreenState extends ConsumerState<LeaveAllocationScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const EyebrowLabel('Reason'),
+                      EyebrowLabel(l10n.commonReason),
                       TextField(
                         controller: _reason,
                         minLines: 2,
                         maxLines: 5,
                         style: AppText.body.copyWith(fontSize: 14),
-                        decoration: const InputDecoration(
+                        decoration: InputDecoration(
                           isDense: true,
                           border: InputBorder.none,
-                          contentPadding: EdgeInsets.only(top: 8),
-                          hintText: 'Why do you need these extra days?',
+                          contentPadding: const EdgeInsets.only(top: 8),
+                          hintText: l10n.leaveAllocationReasonHint,
                         ),
                       ),
                     ],
@@ -232,7 +231,9 @@ class _LeaveAllocationScreenState extends ConsumerState<LeaveAllocationScreen> {
                 ],
                 const SizedBox(height: AppSpace.x20),
                 AppButton(
-                  label: _busy ? 'Submitting…' : 'Submit to HR',
+                  label: _busy
+                      ? l10n.commonSubmitting
+                      : l10n.leaveAllocationSubmit,
                   onPressed: _busy ? null : _submit,
                 ),
               ],

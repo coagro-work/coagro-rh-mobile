@@ -20,6 +20,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
 
 import '../../../core/theme/tokens.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_top_bar.dart';
 
@@ -186,7 +187,7 @@ class _FacePresenceGateState extends State<FacePresenceGate> {
       body: Column(
         children: [
           AppTopBar(
-            title: 'Confirm it\'s you',
+            title: l10n.faceConfirmTitle,
             onDark: true,
             onBack: () => context.pop(false),
           ),
@@ -224,7 +225,7 @@ class _FacePresenceGateState extends State<FacePresenceGate> {
             Padding(
               padding: const EdgeInsets.all(AppSpace.x20),
               child: Text(
-                'Hold the front camera up so your face is in frame.',
+                l10n.faceHoldCamera,
                 textAlign: TextAlign.center,
                 style: AppText.body.copyWith(color: AppColors.onDark2),
               ),
@@ -232,17 +233,9 @@ class _FacePresenceGateState extends State<FacePresenceGate> {
           ],
         );
       case _Status.denied:
-        return _fallback(
-          context,
-          message:
-              'Camera access is off for Horilla HR, so this step can\'t run. '
-              'Turn it on in Settings, or skip and punch without it.',
-        );
+        return _fallback(context, message: l10n.faceCameraOffPunch);
       case _Status.unavailable:
-        return _fallback(
-          context,
-          message: 'No usable camera was found on this device.',
-        );
+        return _fallback(context, message: l10n.faceNoCamera);
     }
   }
 
@@ -259,7 +252,7 @@ class _FacePresenceGateState extends State<FacePresenceGate> {
           ),
           const SizedBox(height: AppSpace.x20),
           AppButton(
-            label: 'Skip and punch anyway',
+            label: l10n.faceSkipAndPunch,
             tone: AppButtonTone.onDark,
             onPressed: () => context.pop(true),
           ),

@@ -29,5 +29,1465 @@
   "signInServerChange": "change",
   "@signInServerChange": {
     "description": "Footer link that reveals the server field on the sign-in screen."
+  },
+  "commonCancel": "Cancel",
+  "commonSave": "Save",
+  "commonClose": "Close",
+  "commonEdit": "Edit",
+  "commonBack": "Back",
+  "commonApprove": "Approve",
+  "commonReject": "Reject",
+  "commonPending": "Pending",
+  "commonApproved": "Approved",
+  "commonRejected": "Rejected",
+  "commonCancelled": "Cancelled",
+  "commonSubmitting": "Submitting…",
+  "commonReason": "Reason",
+  "commonEmployee": "Employee",
+  "commonLeave": "Leave",
+  "commonWorkType": "Work type",
+  "commonReimbursement": "Reimbursement",
+  "apiNetwork": "No connection.",
+  "apiTimeout": "The server took too long to respond.",
+  "apiTls": "The secure connection could not be verified.",
+  "apiUnauthenticated": "Please sign in again.",
+  "apiForbidden": "You don't have access to that.",
+  "apiNoCompany": "This account is not assigned to a company. Ask your HR admin to set one.",
+  "apiNotFound": "That is no longer available.",
+  "apiValidation": "Please check the form.",
+  "apiThrottled": "Too many requests. Try again shortly.",
+  "apiLockedOut": "Too many failed sign-in attempts. Try again later.",
+  "apiIncompatibleServer": "This doesn't look like a Horilla server.",
+  "apiServer": "The server had a problem. Try again.",
+  "apiUnknown": "Something went wrong.",
+  "apiRequestCancelled": "Request cancelled.",
+  "apiServerUnavailable": "The server is unavailable.",
+  "apiInvalidRequest": "Invalid request.",
+  "apiHostEmpty": "Enter your server address.",
+  "apiHostInvalid": "That doesn't look like a server address.",
+  "apiHostScheme": "Use http:// or https://",
+  "apiHostPublicHttp": "Public servers must use https:// — http is only allowed on a local network.",
+  "apiMissingMobileApi": "Signed in, but this Horilla server is missing the mobile API. It needs updating before the app can use it.",
+  "lockReason": "Unlock Horilla HR",
+  "@lockReason": {
+    "description": "Reason shown by the system biometric prompt."
+  },
+  "lockSignedInAs": "Signed in as {name}",
+  "@lockSignedInAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "lockUnlock": "Unlock",
+  "lockSignOutInstead": "Sign out instead",
+  "routerPayslips": "Payslips",
+  "routerPayslip": "Payslip",
+  "routerHelpdesk": "Helpdesk",
+  "sharedAttachmentOpenFailed": "Could not open your files.",
+  "sharedAttachmentTooLarge": "That file is over 10 MB. Choose a smaller one.",
+  "sharedAttachmentAdd": "Add an attachment",
+  "sharedAttachmentReplace": "Attachment {name}, tap to replace",
+  "@sharedAttachmentReplace": {
+    "description": "Screen-reader label for a chosen attachment.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedAttachmentRequired": "Attachment · required",
+  "sharedAttachmentOptional": "Attachment · optional",
+  "sharedAttachmentPlaceholder": "Add a photo or PDF",
+  "sharedAttachmentRemove": "Remove attachment",
+  "sharedCouldNotLoad": "Could not load",
+  "sharedTapToRetry": "Tap to try again",
+  "sharedNotAvailableYet": "Not available yet",
+  "sharedNotInThisBuild": "{title} is not part of this version of the app. Use the Horilla web app for now.",
+  "@sharedNotInThisBuild": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedClearSearch": "Clear search",
+  "sharedUndo": "Undo",
+  "signInServerSemantics": "Server {host}, change server",
+  "@signInServerSemantics": {
+    "description": "Screen-reader label for the sign-in footer that reveals the server field.",
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "signInServerNotSet": "not set",
+  "@signInServerNotSet": {
+    "description": "Fills {host} in signInServerSemantics when no server is entered."
+  },
+  "signInContractTooOld": "This server speaks Horilla API contract {current}. The app needs contract {minimum} or newer.",
+  "@signInContractTooOld": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "minimum": {
+        "type": "int"
+      }
+    }
+  },
+  "signInReleaseTooOld": "This server runs a Horilla release older than 1.4. The app needs Horilla 1.4 or newer.",
+  "signInBuggyRelease": "This server runs Horilla 1.6.0, which has a sign-in bug. Update it to 1.6.1 or newer to use the app.",
+  "requestsKindShift": "Shift change",
+  "requestsKindAsset": "Asset",
+  "requestsKindAttendance": "Attendance fix",
+  "requestsFromPrevious": "from {name}",
+  "@requestsFromPrevious": {
+    "description": "Detail line of a shift/work-type request: the shift or work type the person is changing from.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "requestsTitle": "Requests",
+  "requestsFilterAll": "All {count}",
+  "@requestsFilterAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "requestsFilterPending": "Pending {count}",
+  "@requestsFilterPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "requestsFilterClosed": "Closed",
+  "requestsMenuHeading": "What do you need?",
+  "requestsMenuShiftWorkType": "Shift / work type",
+  "requestsMenuShiftWorkTypeSubtitle": "Swap or change your work type",
+  "requestsMenuReimbursementSubtitle": "Claim an expense",
+  "requestsMenuAssetSubtitle": "Laptop, monitor…",
+  "requestsMenuApplyLeave": "Apply for leave",
+  "requestsMenuApplyLeaveSubtitle": "Take time off",
+  "requestsMenuPayslips": "Payslips",
+  "requestsMenuPayslipsSubtitle": "See what you were paid",
+  "requestsMenuButton": "Menu",
+  "@requestsMenuButton": {
+    "description": "Accessibility label of the menu button on the Requests screen."
+  },
+  "requestsEmptyPending": "Nothing is waiting on anyone.",
+  "requestsEmptyClosed": "No closed requests yet.",
+  "requestsEmptyAll": "You have not raised any requests.",
+  "requestsAssetChooseError": "Choose what you need.",
+  "requestsAssetReasonError": "Say what it is for.",
+  "requestsAssetSent": "Asset request sent",
+  "requestsAssetTitle": "Request an asset",
+  "requestsAssetCategory": "Category",
+  "requestsAssetNoCategories": "No asset categories are configured.",
+  "requestsAssetCategoriesError": "Could not load categories.",
+  "requestsAssetInStock": "{count, plural, other{In stock · {count} available}}",
+  "@requestsAssetInStock": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "requestsAssetNoneInStock": "None currently in stock — the request still reaches IT for the next order.",
+  "requestsAssetJustification": "Justification",
+  "requestsAssetJustificationHint": "What is it for?",
+  "requestsAssetSending": "Sending…",
+  "requestsAssetSend": "Send request",
+  "requestsAssetChipSemantics": "{count, plural, other{{name}, {count} available}}",
+  "@requestsAssetChipSemantics": {
+    "description": "Accessibility label of an asset category chip.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "requestsReimburseTitleError": "Say what this is for.",
+  "requestsReimburseAmountError": "Enter the amount you paid.",
+  "requestsReimburseSubmitted": "Reimbursement claim submitted",
+  "requestsReimburseTitle": "Reimbursement claim",
+  "requestsReimburseWhatFor": "What is it for",
+  "requestsReimburseWhatForHint": "Client dinner, taxi, supplies…",
+  "requestsReimburseAmount": "Amount",
+  "requestsReimburseDate": "Date incurred",
+  "requestsReimburseSubmit": "Submit claim",
+  "requestsShiftChooseShift": "Choose a shift.",
+  "requestsShiftChooseWorkType": "Choose a work type.",
+  "requestsShiftChooseEnd": "Choose an end date, or mark this as a permanent change.",
+  "requestsShiftReasonError": "Give a reason for the change.",
+  "requestsShiftRequested": "Shift change requested",
+  "requestsWorkTypeRequested": "Work type change requested",
+  "requestsShiftRequestedLabel": "Requested",
+  "@requestsShiftRequestedLabel": {
+    "description": "Heading above the shifts/work types the person can ask for."
+  },
+  "requestsShiftFrom": "From",
+  "requestsShiftTo": "To",
+  "requestsShiftOpenEnded": "Open-ended",
+  "requestsShiftPermanent": "Permanent change",
+  "requestsShiftReasonHint": "Why do you need this change?",
+  "requestsShiftSubmit": "Submit request",
+  "requestsShiftNoShifts": "No shifts are configured.",
+  "requestsShiftNoWorkTypes": "No work types are configured.",
+  "requestsShiftOptionsError": "Could not load the options.",
+  "approvalsFilterAll": "All",
+  "approvalsFilterExpense": "Expense",
+  "approvalsFilterAttendance": "Attendance",
+  "approvalsKindLeaveCancellation": "Leave cancellation",
+  "approvalsKindAllocation": "Leave allocation",
+  "approvalsKindAttendance": "Attendance fix",
+  "approvalsKindShift": "Shift change",
+  "approvalsCountLeave": "{count, plural, other{{count} leave}}",
+  "@approvalsCountLeave": {
+    "description": "Home band summary item.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "approvalsCountLeaveCancellation": "{count, plural, other{{count} leave cancellation}}",
+  "@approvalsCountLeaveCancellation": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "approvalsCountAllocation": "{count, plural, other{{count} leave allocation}}",
+  "@approvalsCountAllocation": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "approvalsCountAttendance": "{count, plural, other{{count} attendance fix}}",
+  "@approvalsCountAttendance": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "approvalsCountShift": "{count, plural, other{{count} shift change}}",
+  "@approvalsCountShift": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "approvalsCountWorkType": "{count, plural, other{{count} work type}}",
+  "@approvalsCountWorkType": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "approvalsCountReimbursement": "{count, plural, other{{count} reimbursement}}",
+  "@approvalsCountReimbursement": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "approvalsSummaryMore": "{count} more",
+  "@approvalsSummaryMore": {
+    "description": "Home band summary: how many more requests of other kinds.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "approvalsOverlapWarning": "{count, plural, =1{Overlaps 1 approved leave in the team.} other{Overlaps {count} approved leaves in the team.}}",
+  "@approvalsOverlapWarning": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "approvalsRejectOnWeb": "To reject this request, use Horilla on the web.",
+  "approvalsCancelLeave": "Cancel {leaveType}",
+  "@approvalsCancelLeave": {
+    "description": "What a leave-cancellation request asks for; leaveType is the leave type name or approvalsLeaveLower.",
+    "placeholders": {
+      "leaveType": {
+        "type": "String"
+      }
+    }
+  },
+  "approvalsLeaveLower": "leave",
+  "@approvalsLeaveLower": {
+    "description": "Fallback leave type name inside approvalsCancelLeave."
+  },
+  "approvalsCancellationWarning": "The leave stays approved until this is decided.",
+  "approvalsCorrection": "Correction",
+  "approvalsCorrectionFor": "Correction for {date}",
+  "@approvalsCorrectionFor": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "approvalsFromPermanent": "from {date}, permanent",
+  "@approvalsFromPermanent": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "approvalsOneDay": "1 day",
+  "approvalsDays": "{days} days",
+  "@approvalsDays": {
+    "description": "A number of days other than 1, already formatted (may be fractional).",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "approvalsItemOf": "{possessive} {kind}",
+  "@approvalsItemOf": {
+    "description": "Whose request it is, e.g. \"Arun's leave\". possessive is the English possessive of the first name (\"Arun's\"), name is the plain first name, kind is the lower-cased request kind.",
+    "placeholders": {
+      "possessive": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "approvalsToastApproved": "Approved · {item}",
+  "@approvalsToastApproved": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "approvalsToastRejected": "Rejected · {item}",
+  "@approvalsToastRejected": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "approvalsApproveFailed": "Couldn't approve {item}: {message}",
+  "@approvalsApproveFailed": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "approvalsRejectFailed": "Couldn't reject {item}: {message}",
+  "@approvalsRejectFailed": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "approvalsCannotRejectInApp": "This request can't be rejected from the app.",
+  "approvalsServerRefused": "The server did not accept that decision.",
+  "approvalsNoPermission": "You don't have permission to decide this request.",
+  "approvalsTitle": "Approvals",
+  "approvalsPendingCount": "{count, plural, other{{count} pending}}",
+  "@approvalsPendingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "approvalsRejectOnWebApp": "To reject this one, use the Horilla web app.",
+  "approvalsAgeMinutes": "{count}m",
+  "@approvalsAgeMinutes": {
+    "description": "How long ago a request was submitted, in minutes (compact).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "approvalsAgeHours": "{count}h",
+  "@approvalsAgeHours": {
+    "description": "How long ago a request was submitted, in hours (compact).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "approvalsAgeDays": "{count}d",
+  "@approvalsAgeDays": {
+    "description": "How long ago a request was submitted, in days (compact).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "approvalsAllCaughtUp": "All caught up",
+  "approvalsNothingWaiting": "Nothing is waiting on you in this view.",
+  "announcementsTitle": "Announcements",
+  "announcementsEmptyTitle": "Nothing posted",
+  "announcementsEmptyBody": "Company announcements addressed to you will appear here.",
+  "announcementsUnread": "Unread: {title}",
+  "@announcementsUnread": {
+    "description": "Accessibility label of an unread announcement card.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "announcementsDetailTitle": "Announcement",
+  "announcementsVisibleUntil": "Visible until {date}",
+  "@announcementsVisibleUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "announcementsAttachments": "Attachments",
+  "announcementsOpenOnWeb": "Open Horilla on the web to download",
+  "homeWorkplace": "Workplace",
+  "@homeWorkplace": {
+    "description": "Fallback name for a geofenced place the server sent without a name."
+  },
+  "homeQuickActions": "Quick actions",
+  "homeActionApplyLeave": "Apply leave",
+  "homeActionLeaveBalances": "Leave balances",
+  "homeActionAttendance": "Attendance",
+  "homeActionDirectory": "Directory",
+  "@homeActionDirectory": {
+    "description": "Quick action opening the employee directory."
+  },
+  "homeActionPayslips": "Payslips",
+  "homeActionNewRequest": "New request",
+  "homeGoodMorning": "Good morning",
+  "homeGoodAfternoon": "Good afternoon",
+  "homeGoodEvening": "Good evening",
+  "homeWelcome": "Welcome",
+  "@homeWelcome": {
+    "description": "Shown in place of the user's name when the server sends none."
+  },
+  "homeMyProfile": "My profile",
+  "homeNotifications": "Notifications",
+  "homeNotificationsUnread": "Notifications, {count} unread",
+  "@homeNotificationsUnread": {
+    "description": "Screen-reader label of the notification bell.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeHrDeskItems": "{count, plural, =1{HR desk · 1 item} other{HR desk · {count} items}}",
+  "@homeHrDeskItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeRequestsNeedYou": "{count, plural, =1{1 request needs you} other{{count} requests need you}}",
+  "@homeRequestsNeedYou": {
+    "description": "Manager band: pending approvals waiting for this person.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeOnboardingInProgress": "Your onboarding is in progress",
+  "homeOnLeaveToday": "On leave today",
+  "homePeopleCount": "{count, plural, =1{1 person →} other{{count} people →}}",
+  "@homePeopleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeLatestAnnouncement": "Latest announcement",
+  "homeSeeAll": "See all",
+  "homeWorkedToday": "Worked today",
+  "homeLeftInShift": "{duration} left in your shift",
+  "@homeLeftInShift": {
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "1h 18m"
+      }
+    }
+  },
+  "homeLeftIn8hDay": "{duration} left in your 8h day",
+  "@homeLeftIn8hDay": {
+    "description": "Used when the shift's length is unknown and an 8-hour day is assumed.",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "1h 18m"
+      }
+    }
+  },
+  "homeOvertimeWorked": "+{duration} overtime",
+  "@homeOvertimeWorked": {
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "0h 25m"
+      }
+    }
+  },
+  "homeCheckedOut": "Checked out",
+  "homeTapCheckInToResume": "Tap check in to resume",
+  "homeNotCheckedInYet": "Not checked in yet",
+  "homeCheckInWhenYouStart": "Check in when you start work",
+  "homeRingOfShift": "{percent}% of shift",
+  "@homeRingOfShift": {
+    "description": "Caption inside the punch ring: share of today's shift worked.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "homeRingOf8h": "{percent}% of 8h",
+  "@homeRingOf8h": {
+    "description": "Caption inside the punch ring when the shift length is unknown.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "homeFirstIn": "First in",
+  "@homeFirstIn": {
+    "description": "Tile label: time of today's first check-in."
+  },
+  "homeBreak": "Break",
+  "homeOvertime": "Overtime",
+  "homeCheckIn": "Check in",
+  "homeCheckOut": "Check out",
+  "homeGeofencedSite": "Geo-fenced site",
+  "homeGeofencedSites": "Geo-fenced sites",
+  "homeDurationHm": "{hours}h {minutes}m",
+  "@homeDurationHm": {
+    "description": "A duration in hours and minutes; minutes are already zero-padded.",
+    "placeholders": {
+      "hours": {
+        "type": "String",
+        "example": "6"
+      },
+      "minutes": {
+        "type": "String",
+        "example": "05"
+      }
+    }
+  },
+  "homeDurationM": "{minutes}m",
+  "@homeDurationM": {
+    "description": "A duration under an hour, in minutes.",
+    "placeholders": {
+      "minutes": {
+        "type": "String",
+        "example": "32"
+      }
+    }
+  },
+  "attendanceTitle": "My attendance",
+  "attendanceActivityLog": "Activity log",
+  "attendanceTapDayHint": "Tap a day to request a correction.",
+  "attendanceMonthSemantics": "Month, {month}",
+  "@attendanceMonthSemantics": {
+    "description": "Screen-reader label of the month picker.",
+    "placeholders": {
+      "month": {
+        "type": "String",
+        "example": "December 2026"
+      }
+    }
+  },
+  "attendanceHourAccount": "Hour account",
+  "attendanceOfExpected": "of {hours}",
+  "@attendanceOfExpected": {
+    "description": "Under the hours worked this month: the month's expected total.",
+    "placeholders": {
+      "hours": {
+        "type": "String",
+        "example": "160h"
+      }
+    }
+  },
+  "attendanceOvertimeShort": "+{duration} OT",
+  "@attendanceOvertimeShort": {
+    "description": "OT = overtime.",
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "4h 15m"
+      }
+    }
+  },
+  "attendanceNoHourAccount": "The server has no usable hour account for this month yet.",
+  "attendancePresent": "Present",
+  "@attendancePresent": {
+    "description": "Counter: days present this month."
+  },
+  "attendanceLateIn": "Late in",
+  "@attendanceLateIn": {
+    "description": "Counter: late check-ins this month."
+  },
+  "attendanceEarlyOut": "Early out",
+  "@attendanceEarlyOut": {
+    "description": "Counter: early check-outs this month."
+  },
+  "attendanceThisWeek": "This week",
+  "attendanceInProgress": "in progress",
+  "@attendanceInProgress": {
+    "description": "In place of the clock-out time of a day still open."
+  },
+  "attendanceRowSemantics": "{date}, {range}, worked {worked}. Request a correction.",
+  "@attendanceRowSemantics": {
+    "description": "Screen-reader label of a day in the activity log.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "range": {
+        "type": "String"
+      },
+      "worked": {
+        "type": "String"
+      }
+    }
+  },
+  "attendanceUnknown": "unknown",
+  "attendanceNothingYet": "Nothing yet",
+  "attendanceEmptyBody": "Your attendance will appear here once you check in.",
+  "attendanceCorrectionRejected": "The server rejected this correction. Check the times and try again.",
+  "attendanceErrorEnterStart": "Enter the time you started.",
+  "attendanceError24h": "Use 24-hour times, for example 09:05.",
+  "attendanceErrorNothingChanged": "Nothing has changed. Change the start or finish time to ask for a correction.",
+  "attendanceErrorReason": "Say what needs correcting and why.",
+  "attendanceRequestCorrection": "Request correction",
+  "attendanceDay": "Day",
+  "attendanceStarted": "Started",
+  "attendanceFinished": "Finished",
+  "attendanceTimeHint": "Use 24-hour times, for example 09:05. Leave the finish time empty if the day is still open.",
+  "attendanceReasonHint": "What is wrong with this day?",
+  "attendanceManagerReviews": "Your manager reviews corrections. The day is unchanged until they approve it.",
+  "punchInsideSiteFromEdge": "Inside {site} · {distance} from its edge",
+  "@punchInsideSiteFromEdge": {
+    "placeholders": {
+      "site": {
+        "type": "String"
+      },
+      "distance": {
+        "type": "String",
+        "example": "40 m"
+      }
+    }
+  },
+  "punchInsideFenceFromEdge": "Inside the fence · {distance} from its edge",
+  "@punchInsideFenceFromEdge": {
+    "placeholders": {
+      "distance": {
+        "type": "String",
+        "example": "40 m"
+      }
+    }
+  },
+  "punchFromNearestPlace": "{distance} from the nearest place, {site}",
+  "@punchFromNearestPlace": {
+    "placeholders": {
+      "distance": {
+        "type": "String",
+        "example": "1.2 km"
+      },
+      "site": {
+        "type": "String"
+      }
+    }
+  },
+  "punchDistanceOutsideFence": "{distance} outside the fence",
+  "@punchDistanceOutsideFence": {
+    "placeholders": {
+      "distance": {
+        "type": "String",
+        "example": "1.2 km"
+      }
+    }
+  },
+  "punchLocationOff": "Location is switched off on this device. Turn it on to clock in.",
+  "punchLocationBlocked": "Location access is blocked for this app. Allow it in Settings to clock in.",
+  "punchLocationRequired": "Your workplace requires your location to clock in.",
+  "punchLocationUnavailable": "Could not get your location. Try again somewhere with a clearer signal.",
+  "punchBlockedNearestIn": "You are {distance} from the nearest place you can clock in from ({site}). Move closer to clock in.",
+  "@punchBlockedNearestIn": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      },
+      "site": {
+        "type": "String"
+      }
+    }
+  },
+  "punchBlockedNearestOut": "You are {distance} from the nearest place you can clock out from ({site}). Move closer to clock out.",
+  "@punchBlockedNearestOut": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      },
+      "site": {
+        "type": "String"
+      }
+    }
+  },
+  "punchBlockedOutsideIn": "You are {distance} outside your workplace. Move closer to clock in.",
+  "@punchBlockedOutsideIn": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "punchBlockedOutsideOut": "You are {distance} outside your workplace. Move closer to clock out.",
+  "@punchBlockedOutsideOut": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "punchCheckedInAt": "Checked in at {time}",
+  "@punchCheckedInAt": {
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "09:04"
+      }
+    }
+  },
+  "punchCheckedOutAt": "Checked out at {time}",
+  "@punchCheckedOutAt": {
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "18:02"
+      }
+    }
+  },
+  "punchAtTime": "at {time}",
+  "@punchAtTime": {
+    "description": "Under \"Checked in\"/\"Checked out\" on the confirmation.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "09:04"
+      }
+    }
+  },
+  "punchCheckIn": "Check in",
+  "punchCheckOut": "Check out",
+  "punchCheckedIn": "Checked in",
+  "punchCheckedOut": "Checked out",
+  "punchSummaryCheckedIn": "Checked in",
+  "@punchSummaryCheckedIn": {
+    "description": "Summary row label: time of the check-in being ended."
+  },
+  "punchWorkedSoFar": "Worked so far",
+  "punchBreak": "Break",
+  "punchLocationCheck": "Location check",
+  "punchPublicIp": "Your public IP",
+  "punchNetwork": "Network",
+  "punchOnAllowedNetwork": "On an allowed network",
+  "punchNotOnAllowedNetwork": "Not on an allowed network",
+  "punchInNote": "Your punch is recorded by the server, which checks your location again when it arrives.",
+  "punchOutNote": "Punching out records {duration} against your hour account. Biometric device records reconcile with it later.",
+  "@punchOutNote": {
+    "placeholders": {
+      "duration": {
+        "type": "String",
+        "example": "6h 42m"
+      }
+    }
+  },
+  "punchDidNotRegister": "Your punch did not register. {error}",
+  "@punchDidNotRegister": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "punchRecording": "Recording…",
+  "punchHoldToCheckOut": "Hold to check out",
+  "punchKeepHolding": "Keep holding…",
+  "punchHoldHint": "Press and hold for a second — prevents accidental punches",
+  "punchNotNow": "Not now",
+  "punchChecking": "Checking…",
+  "punchNotRequired": "Not required",
+  "punchLocationNeeded": "Location needed",
+  "punchInsideSite": "Inside {site}",
+  "@punchInsideSite": {
+    "placeholders": {
+      "site": {
+        "type": "String"
+      }
+    }
+  },
+  "punchOutsideEveryPlace": "Outside every place",
+  "punchInsideFence": "Inside the fence",
+  "punchOutsideFence": "Outside the fence",
+  "punchCheckingLocation": "Checking your location…",
+  "punchNoLocationCheck": "No location check required here",
+  "punchNorth": "N",
+  "@punchNorth": {
+    "description": "Compass abbreviation after a latitude."
+  },
+  "punchSouth": "S",
+  "@punchSouth": {
+    "description": "Compass abbreviation after a latitude."
+  },
+  "punchEast": "E",
+  "@punchEast": {
+    "description": "Compass abbreviation after a longitude."
+  },
+  "punchWest": "W",
+  "@punchWest": {
+    "description": "Compass abbreviation after a longitude."
+  },
+  "notificationsTitle": "Notifications",
+  "notificationsMarkRead": "Mark read",
+  "@notificationsMarkRead": {
+    "description": "Top-bar action that marks every notification as read."
+  },
+  "notificationsEmptyTitle": "Nothing new",
+  "notificationsEmptyBody": "You'll hear about leave decisions, requests and announcements here.",
+  "notificationsToday": "Today",
+  "notificationsEarlier": "Earlier",
+  "notificationsUnread": "Unread: {verb}",
+  "@notificationsUnread": {
+    "description": "Screen-reader label of an unread notification; verb is the server's text.",
+    "placeholders": {
+      "verb": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveCarriedForward": "{count, plural, =1{{days} carried forward} other{{days} carried forward}}",
+  "@leaveCarriedForward": {
+    "description": "Screen-reader suffix on a balance: carried-forward days. Preformatted day count (e.g. 2 or 8.5); count is the same number, used to pick the plural.",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveBalanceCarried": "{count, plural, =1{+{days} carried} other{+{days} carried}}",
+  "@leaveBalanceCarried": {
+    "description": "Small line under a balance ring. Preformatted day count (e.g. 2 or 8.5); count is the same number, used to pick the plural.",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveBalanceDaysLeft": "days left",
+  "@leaveBalanceDaysLeft": {
+    "description": "Small line under a balance ring."
+  },
+  "leaveCarriedNote": "{count, plural, =1{Includes {days} carried-forward day, shown lighter on each ring.} other{Includes {days} carried-forward days, shown lighter on each ring.}}",
+  "@leaveCarriedNote": {
+    "description": "Preformatted day count (e.g. 2 or 8.5); count is the same number, used to pick the plural.",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveApplyForLeave": "Apply for leave",
+  "leaveAllocationRequest": "Allocation request",
+  "leaveAllocationRequestSubtitle": "Ask HR for extra days",
+  "leaveMyRequests": "My requests",
+  "leaveUpcomingHolidays": "Upcoming holidays",
+  "leaveCompOff": "Comp-off",
+  "leaveCompOffSubtitle": "Encash extra hours worked",
+  "leaveComingSoon": "Coming soon",
+  "leaveStatusCancelRequested": "Cancellation requested",
+  "leaveBreakdownFullDay": "Full day",
+  "leaveBreakdownFirstHalf": "First half",
+  "leaveBreakdownSecondHalf": "Second half",
+  "leaveNoBalancesTitle": "No leave assigned",
+  "leaveNoBalancesBody": "No leave types have been assigned to you yet. Your HR team sets these up.",
+  "leaveNoRequests": "You have not requested any leave.",
+  "leaveChooseType": "Choose a leave type.",
+  "leaveTypeLabel": "Leave type",
+  "leaveAllocationReasonRequired": "Say why you need these days.",
+  "leaveAllocationSent": "{count, plural, =1{Sent to HR · {days} day requested} other{Sent to HR · {days} days requested}}",
+  "@leaveAllocationSent": {
+    "description": "Toast after an allocation request. Preformatted day count (e.g. 2 or 8.5); count is the same number, used to pick the plural.",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveAllocationDaysRequested": "Days requested",
+  "leaveAllocationFewerDays": "Fewer days",
+  "leaveAllocationMoreDays": "More days",
+  "leaveAllocationApprovedByHr": "Approved by HR, not your manager.",
+  "leaveAllocationCurrentBalance": "Current balance {days} days · approved by HR, not your manager.",
+  "@leaveAllocationCurrentBalance": {
+    "description": "days is a preformatted number.",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveAllocationReasonHint": "Why do you need these extra days?",
+  "leaveAllocationSubmit": "Submit to HR",
+  "leaveApplyNeedsDocument": "This leave type needs a document. Attach one and try again.",
+  "leaveApplyChooseDates": "Choose your dates on the calendar.",
+  "leaveApplyReasonRequired": "Give a reason for your request.",
+  "leaveApplyRequested": "Leave requested · waiting for approval",
+  "leaveApplyWithdrawn": "Request withdrawn",
+  "leaveApplyWithdrawFailed": "Could not withdraw — cancel it from Leave",
+  "leaveApplyDates": "Dates",
+  "leaveApplyDatesHint": "Tap a start day, then an end day",
+  "leaveApplyFirstDay": "First day",
+  "leaveApplyLastDay": "Last day",
+  "leaveApplyDay": "Day",
+  "@leaveApplyDay": {
+    "description": "Screen-reader prefix of the half-day chips for a single-day leave, as in 'Day: Full day'."
+  },
+  "leaveApplyReasonHint": "Why are you taking this leave?",
+  "leaveApplySubmit": "Submit request",
+  "leaveApplyNoTypes": "No leave types are assigned to you yet.",
+  "leaveCalendarPreviousMonth": "Previous month",
+  "leaveCalendarNextMonth": "Next month",
+  "leaveCalendarHoliday": "holiday",
+  "@leaveCalendarHoliday": {
+    "description": "Legend under the calendar for the holiday dot; lower case."
+  },
+  "leaveApplyNoDates": "No dates yet",
+  "leaveApplyPickDates": "Pick dates on the calendar to see the estimate.",
+  "leaveApplyAbout": "About {days}",
+  "@leaveApplyAbout": {
+    "description": "Estimated length of the leave; days is already 'N days'.",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveApplyChecking": "Checking your balance on these dates…",
+  "leaveApplyHolidayInRange": "{holidays} falls in this range — your leave policy decides whether it counts.",
+  "@leaveApplyHolidayInRange": {
+    "description": "holidays is a list like 'Christmas (25 Dec) and New Year (1 Jan)'.",
+    "placeholders": {
+      "holidays": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveApplyHolidaysJoin": " and ",
+  "@leaveApplyHolidaysJoin": {
+    "description": "Joins holiday names in a list; keep the surrounding spaces."
+  },
+  "leaveApplyWeekendsNote": "Weekends and holidays are counted by your company's policy; the server confirms the final number.",
+  "leaveApplyForecasted": "Forecasted request",
+  "@leaveApplyForecasted": {
+    "description": "A leave taken from the balance after a future reset."
+  },
+  "leaveApplyBalanceAfter": "Balance after",
+  "leaveApplyBalanceAfterSemantics": "Balance after {after}.",
+  "@leaveApplyBalanceAfterSemantics": {
+    "placeholders": {
+      "after": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveApplySeeHow": "See how this is worked out",
+  "leaveApplySeeForecast": "See the forecast",
+  "leaveVerdictHeld": "Requests waiting for approval already hold {days}.",
+  "@leaveVerdictHeld": {
+    "description": "days is already 'N days'.",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveVerdictZero": "These dates give 0 leave days for this leave type, so the request cannot be submitted.",
+  "leaveVerdictUnlimited": "This leave type has no day limit.",
+  "leaveVerdictShort": "Short by {short}. You have {free} available on these dates.",
+  "@leaveVerdictShort": {
+    "description": "Both are already 'N days'.",
+    "placeholders": {
+      "short": {
+        "type": "String"
+      },
+      "free": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveVerdictToday": "Today you have {days}.",
+  "@leaveVerdictToday": {
+    "description": "days is already 'N days'.",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveVerdictResetDue": "Your leave reset is due now, so these dates are taken from the new balance of {days}.",
+  "@leaveVerdictResetDue": {
+    "description": "days is already 'N days'.",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveVerdictResetOn": "These dates fall after your leave resets on {date}, so they are taken from the new balance of {days}.",
+  "@leaveVerdictResetOn": {
+    "description": "days is already 'N days'.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveVerdictReset": "These dates fall after your leave resets, so they are taken from the new balance of {days}.",
+  "@leaveVerdictReset": {
+    "description": "days is already 'N days'.",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveVerdictBringsForward": "Approving it brings that reset forward.",
+  "leaveVerdictFromToday": "Taken from your balance as it stands today.",
+  "leaveVerdictFromTodayRefillDue": "Taken from your balance as it stands today, which leaves {left} for now. The balance after counts your leave reset that is due now.",
+  "@leaveVerdictFromTodayRefillDue": {
+    "description": "left is a preformatted number of days.",
+    "placeholders": {
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveVerdictFromTodayRefillOn": "Taken from your balance as it stands today, which leaves {left} for now. The balance after counts your leave reset on {date}.",
+  "@leaveVerdictFromTodayRefillOn": {
+    "description": "left is a preformatted number of days.",
+    "placeholders": {
+      "left": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveForecastTitle": "Leave forecast",
+  "leaveForecastNotAppliedNote": "A reset marked \"Not yet applied\" has passed its date without running. It is applied the next time the leave reset job runs.",
+  "@leaveForecastNotAppliedNote": {
+    "description": "Quotes the leaveForecastNotApplied label; keep them in sync."
+  },
+  "leaveForecastAlreadyBooked": "Already booked",
+  "leaveForecastWaitingRequests": "Waiting requests",
+  "leaveForecastThisRequest": "This request",
+  "leaveForecastShortBy": "Short by",
+  "leaveForecastLeftAfter": "Left after this leave",
+  "leaveForecastNoteShort": "Not enough balance even after the forecast, so this request cannot be saved.",
+  "leaveForecastNoteForward": "Approving brings the balance forward to a later cycle.",
+  "leaveForecastNoteForwardOn": "Approving brings the balance forward to the cycle starting on {date}.",
+  "@leaveForecastNoteForwardOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveForecastNoteCurrent": "Counted against the current balance.",
+  "leaveForecastNoteCurrentRefill": "Counted against the current balance, which leaves {left} for now. The balance left after this leave is counted after the reset on {date}.",
+  "@leaveForecastNoteCurrentRefill": {
+    "description": "left is a preformatted number of days.",
+    "placeholders": {
+      "left": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveForecastEventNow": "Balance now",
+  "leaveForecastEventResetDue": "Reset (due now)",
+  "leaveForecastEventReset": "Reset",
+  "leaveForecastEventExpiry": "Carry forward expiry",
+  "leaveForecastScheduled": "Scheduled {date}",
+  "@leaveForecastScheduled": {
+    "description": "Under a late reset: the day it was meant for.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveForecastNotApplied": "Not yet applied",
+  "@leaveForecastNotApplied": {
+    "description": "Flag under a reset that has passed its date without running."
+  },
+  "leaveForecastColDate": "Date",
+  "leaveForecastColEvent": "Event",
+  "leaveForecastColLeave": "Leave",
+  "@leaveForecastColLeave": {
+    "description": "Table column: the days a cycle gives."
+  },
+  "leaveForecastColCarried": "Carried",
+  "@leaveForecastColCarried": {
+    "description": "Narrow table column: carried-forward days."
+  },
+  "leaveForecastColBalance": "Balance",
+  "leaveForecastWaiting": "Waiting",
+  "@leaveForecastWaiting": {
+    "description": "Status of a booked leave still waiting for approval."
+  },
+  "leaveForecastForecasted": "Forecasted",
+  "@leaveForecastForecasted": {
+    "description": "A booked leave approved ahead of its cycle."
+  },
+  "payrollPaidDaysValue": "Paid days {days}",
+  "@payrollPaidDaysValue": {
+    "description": "Payslip list meta, e.g. \"Paid days 21\"",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "payrollLopValue": "LOP {days}",
+  "@payrollLopValue": {
+    "description": "Days of loss of pay, e.g. \"LOP 0\"",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "payrollTitle": "Payroll",
+  "payrollSearchHint": "Search by name or badge ID",
+  "payrollNoMatches": "No matches",
+  "payrollEmptyTitle": "No payslips yet",
+  "payrollNoMatchesBody": "No payslips matched that search. Check the spelling, or try a first or last name on its own.",
+  "payrollEmptyBody": "Payslips appear here once payroll has been run for you.",
+  "payrollPayslipCount": "{count, plural, =1{1 payslip} other{{count} payslips}}",
+  "@payrollPayslipCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "payrollEarlierPayslips": "Earlier payslips",
+  "payrollRetryMoreSemantics": "Try loading more payslips again",
+  "payrollLoadMoreFailed": "Could not load more. Tap to try again.",
+  "payrollLatest": "LATEST · {month}",
+  "@payrollLatest": {
+    "description": "Eyebrow on the latest payslip; month is already upper-cased, e.g. \"DECEMBER 2026\"",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "payrollNetPay": "Net pay",
+  "payrollNetPayBank": "Net pay · ••{last4}",
+  "@payrollNetPayBank": {
+    "description": "last4 = last four digits of the bank account",
+    "placeholders": {
+      "last4": {
+        "type": "String"
+      }
+    }
+  },
+  "payrollGross": "Gross",
+  "payrollDeductions": "Deductions",
+  "payrollPayslip": "Payslip",
+  "payrollHourlyRate": "Hourly rate",
+  "payrollActualBasicPay": "Actual basic pay",
+  "payrollPaidDays": "Paid days",
+  "payrollLopDays": "LOP days",
+  "payrollPartiallyPaidDays": "Partially paid days",
+  "payrollUpdatedBasicPay": "Updated basic pay",
+  "payrollTaxableGrossPay": "Taxable gross pay",
+  "payrollBasicPay": "Basic pay",
+  "payrollLossOfPay": "Loss of pay",
+  "payrollLeavePaymentReduction": "Leave payment reduction",
+  "payrollPartiallyPaidLeave": "Partially paid leave",
+  "payrollBankAccount": "Bank account ••{last4}",
+  "@payrollBankAccount": {
+    "description": "last4 = last four digits of the bank account",
+    "placeholders": {
+      "last4": {
+        "type": "String"
+      }
+    }
+  },
+  "payrollCalculatedOnUpdatedBasic": "The payslip is calculated on the updated basic pay.",
+  "payrollEarnings": "Earnings",
+  "payrollGrossPay": "Gross pay",
+  "payrollTotalDeductions": "Total deductions",
+  "payrollPaidDaysFootnote": "Paid days are derived from your hour account. If something looks wrong, raise it with payroll through the helpdesk rather than here.",
+  "payrollSalaryAdjustments": "Salary adjustments",
+  "payrollDescription": "Description",
+  "payrollDays": "Days",
+  "payrollAmount": "Amount",
+  "payrollLossOfPayLop": "Loss of pay (LOP)",
+  "payrollDeductedFromBasic": "Deducted from basic pay",
+  "payrollBadgeId": "Badge ID",
+  "payrollDepartment": "Department",
+  "payrollPeriod": "Period",
+  "employeeDepartment": "Department",
+  "employeeJobPosition": "Job position",
+  "employeeReportsTo": "Reports to",
+  "@employeeReportsTo": {
+    "description": "Profile row: the person's reporting manager"
+  },
+  "employeeShift": "Shift",
+  "employeeWorkLocation": "Work location",
+  "employeeEmployment": "Employment",
+  "@employeeEmployment": {
+    "description": "Profile row: the employee type, e.g. \"Full time\""
+  },
+  "employeeDirectory": "Directory",
+  "@employeeDirectory": {
+    "description": "Employee directory"
+  },
+  "employeeSearchByName": "Search by name",
+  "employeeNoMatches": "No matches",
+  "employeeNoMatchesBody": "No one matched that search. Check the spelling, or try a first or last name on its own.",
+  "employeePeopleCount": "{count, plural, =1{1 person} other{{count} people}}",
+  "@employeePeopleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "employeeScopedNote": "Your administrator decides who appears here. Ask them if you expect to see colleagues.",
+  "employeeCopyEmail": "Copy email",
+  "employeeEmailCopied": "Email copied",
+  "employeeMeTitle": "Me",
+  "@employeeMeTitle": {
+    "description": "Title of the screen about the signed-in user"
+  },
+  "employeeSignedOut": "Signed out",
+  "employeeCompatNotice": "Connected to an older Horilla release. Sign-in expires sooner, and leave requests can only be rejected on the web.",
+  "employeeNotEncrypted": "This connection is not encrypted.",
+  "employeePersonalInformation": "Personal information",
+  "employeeHrOwned": "HR-owned",
+  "@employeeHrOwned": {
+    "description": "Shown when the employee cannot edit their own details"
+  },
+  "employeeNotifications": "Notifications",
+  "employeeBiometricUnlock": "Biometric unlock",
+  "employeeServer": "Server",
+  "employeeSignOut": "Sign out",
+  "employeeInThisVersion": "In this version",
+  "employeeVersionScope": "Attendance, leave, payslips, requests and your team directory. Helpdesk is in the Horilla web app for now.",
+  "employeeRoleHrExecutive": "HR executive",
+  "employeeRoleManager": "Manager",
+  "employeeLoadDetailsFailed": "Could not load your details.",
+  "employeeContact": "Contact",
+  "employeePhone": "Phone",
+  "employeeAddress": "Address",
+  "employeeCity": "City",
+  "employeePostcode": "Postcode",
+  "employeeState": "State",
+  "@employeeState": {
+    "description": "Address field (state/province)"
+  },
+  "employeeEmergencyContact": "Emergency contact",
+  "employeeName": "Name",
+  "employeeRelationship": "Relationship",
+  "@employeeRelationship": {
+    "description": "Emergency contact's relationship to the employee"
+  },
+  "employeeHrManagedNote": "Your name, email and employment details are managed by HR and cannot be changed here.",
+  "employeeSaving": "Saving…",
+  "employeeSaveChanges": "Save changes",
+  "teamCheckedIn": "Checked in",
+  "@teamCheckedIn": {
+    "description": "Team member status today: has clocked in"
+  },
+  "teamOnLeave": "On leave",
+  "teamNotIn": "Not in",
+  "@teamNotIn": {
+    "description": "Team member status today: not clocked in and not on leave"
+  },
+  "teamEmployeeNumber": "Employee #{id}",
+  "@teamEmployeeNumber": {
+    "description": "Fallback name when the server sends none",
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "teamMyTeam": "My team",
+  "teamApprovals": "Approvals",
+  "teamApprovalsCount": "Approvals · {count}",
+  "@teamApprovalsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teamNoReports": "No one reports to you yet. Your team appears here once HR sets you as their reporting manager.",
+  "teamToday": "Today",
+  "teamLeaveClash": "Leave clash · week of {date}",
+  "@teamLeaveClash": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "teamNoClash": "No day this week has more than one person off.",
+  "teamClashDay": "{day}: {names} off. Coverage is thin that day.",
+  "@teamClashDay": {
+    "description": "day = weekday name; names = comma-separated people who are off",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "teamDayOffSemantics": "{day}: {count, plural, =1{1 person} other{{count} people}} off",
+  "@teamDayOffSemantics": {
+    "description": "Screen-reader label for a weekday block",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "faceTakePhotoFailed": "Could not take the photo. Try again.",
+  "faceReferenceSaved": "Reference photo saved",
+  "faceEnrolmentTitle": "Face ID enrolment",
+  "faceStoredForReview": "This photo is stored for HR review and is not used to verify your identity automatically.",
+  "faceTakePhoto": "Take photo",
+  "faceRetake": "Retake",
+  "faceUsePhoto": "Use this photo",
+  "faceCameraOffEnrol": "Camera access is off for Horilla HR. Turn it on in Settings to enrol a reference photo.",
+  "faceNoCamera": "No usable camera was found on this device.",
+  "faceConfirmTitle": "Confirm it's you",
+  "faceHoldCamera": "Hold the front camera up so your face is in frame.",
+  "faceCameraOffPunch": "Camera access is off for Horilla HR, so this step can't run. Turn it on in Settings, or skip and punch without it.",
+  "faceSkipAndPunch": "Skip and punch anyway",
+  "leaveDayCount": "{count, plural, =1{{days} day} other{{days} days}}",
+  "@leaveDayCount": {
+    "description": "Preformatted day count (e.g. 2 or 8.5); count is the same number, used to pick the plural.",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveDaysAvailableCount": "{count, plural, =1{{days} day available} other{{days} days available}}",
+  "@leaveDaysAvailableCount": {
+    "description": "Preformatted day count (e.g. 2 or 8.5); count is the same number, used to pick the plural.",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveOverBalance": "{count, plural, =1{More than your {days}-day balance — the server may refuse it.} other{More than your {days}-day balance — the server may refuse it.}}",
+  "@leaveOverBalance": {
+    "description": "Preformatted day count (e.g. 2 or 8.5); count is the same number, used to pick the plural.",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
   }
 }

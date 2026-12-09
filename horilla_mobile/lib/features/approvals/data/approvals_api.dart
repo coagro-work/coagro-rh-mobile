@@ -22,6 +22,7 @@ import '../../../core/api/api_failure.dart';
 import '../../../core/api/paging.dart';
 import '../../../core/api/server_mode.dart';
 import '../../../core/auth/session.dart';
+import '../../../l10n/l10n.dart';
 import 'approval_models.dart';
 
 typedef _Parse = ApprovalItem? Function(Object?);
@@ -152,7 +153,7 @@ class ApprovalsApi {
   /// Sends one decision. Throws [ApiFailure] with a message fit to show.
   Future<void> decide(ApprovalItem item, {required bool approve}) async {
     if (!approve && !item.canReject) {
-      throw const ApiUnknown("This request can't be rejected from the app.");
+      throw ApiUnknown(l10n.approvalsCannotRejectInApp);
     }
     final id = item.id;
     try {
@@ -230,7 +231,7 @@ class ApprovalsApi {
         throw ApiUnknown(error.trim());
       }
       if (body['status'] == 'failed') {
-        throw const ApiUnknown('The server did not accept that decision.');
+        throw ApiUnknown(l10n.approvalsServerRefused);
       }
     }
   }
@@ -239,9 +240,7 @@ class ApprovalsApi {
     // The API's own permission decorator answers 401, not 403, for a caller
     // who lacks the permission. The session is fine; the right is missing.
     if (f is ApiUnauthenticated) {
-      return const ApiForbidden(
-        "You don't have permission to decide this request.",
-      );
+      return ApiForbidden(l10n.approvalsNoPermission);
     }
     return f;
   }

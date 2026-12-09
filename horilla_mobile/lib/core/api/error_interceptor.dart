@@ -5,6 +5,7 @@ library;
 
 import 'package:dio/dio.dart';
 
+import '../../l10n/l10n.dart';
 import 'api_failure.dart';
 import 'auth_interceptor.dart';
 
@@ -35,7 +36,7 @@ class ErrorInterceptor extends Interceptor {
       case DioExceptionType.connectionError:
         return const ApiNetwork();
       case DioExceptionType.cancel:
-        return const ApiUnknown('Request cancelled.');
+        return ApiUnknown(l10n.apiRequestCancelled);
       case DioExceptionType.unknown:
         if (err.error is ApiFailure) return err.error as ApiFailure;
         return const ApiNetwork();
@@ -61,7 +62,7 @@ class ErrorInterceptor extends Interceptor {
         // password problem.
         return _mentionsCompany(body)
             ? const ApiNoCompany()
-            : ApiForbidden(_detail(body) ?? "You don't have access to that.");
+            : ApiForbidden(_detail(body));
       case 404:
         return const ApiNotFound();
       case 429:
@@ -70,18 +71,20 @@ class ErrorInterceptor extends Interceptor {
         if (_mentionsLockout(body)) return const ApiLockedOut();
         return ApiThrottled(retryAfter: _retryAfter(response));
       case 503:
-        return ApiServer(_detail(body) ?? 'The server is unavailable.');
+        return ApiServer(_detail(body) ?? l10n.apiServerUnavailable);
     }
 
     if (status != null && status >= 500) return const ApiServer();
-    return ApiUnknown(_detail(body) ?? 'Something went wrong.');
+    return ApiUnknown(_detail(body));
   }
 
   /// DRF field errors arrive as {"field": ["problem", ...]}. Anything that
   /// does not fit that shape is not forced into it.
   /// Public for the endpoints that report validation under another status.
   ApiFailure fromBadRequest(Object? body) {
-    if (body is! Map) return ApiUnknown(_detail(body) ?? 'Invalid request.');
+    if (body is! Map) {
+      return ApiUnknown(_detail(body) ?? l10n.apiInvalidRequest);
+    }
 
     final fields = <String, List<String>>{};
     body.forEach((key, value) {
@@ -97,7 +100,9 @@ class ErrorInterceptor extends Interceptor {
       }
     });
 
-    if (fields.isEmpty) return ApiUnknown(_detail(body) ?? 'Invalid request.');
+    if (fields.isEmpty) {
+      return ApiUnknown(_detail(body) ?? l10n.apiInvalidRequest);
+    }
 
     // Endpoints here report a single problem under `error` or `message` as
     // often as they report per-field errors; surface that as the headline.

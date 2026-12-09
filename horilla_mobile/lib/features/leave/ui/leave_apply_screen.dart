@@ -7,6 +7,7 @@ import '../../../core/api/api_failure.dart';
 import '../../../core/api/attachment.dart';
 import '../../../core/auth/session.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/app_primitives.dart';
@@ -18,6 +19,12 @@ import '../data/leave_api.dart';
 import '../data/leave_models.dart';
 import 'leave_forecast_sheet.dart';
 import 'leave_screen.dart' show formatDays;
+
+/// The server's generic "required" error, in the languages it may answer in.
+const _requiredMessages = {
+  'This field is required.',
+  'Este campo é obrigatório.',
+};
 
 /// Screen 6 of the handoff: type, dates, reason, submit.
 ///
@@ -33,8 +40,7 @@ class LeaveApplyScreen extends ConsumerStatefulWidget {
 }
 
 class _LeaveApplyScreenState extends ConsumerState<LeaveApplyScreen> {
-  static const _needsDocument =
-      'This leave type needs a document. Attach one and try again.';
+  static String get _needsDocument => l10n.leaveApplyNeedsDocument;
 
   final _reason = TextEditingController();
 
@@ -101,15 +107,15 @@ class _LeaveApplyScreenState extends ConsumerState<LeaveApplyScreen> {
     });
 
     if (_selected == null) {
-      setState(() => _error = 'Choose a leave type.');
+      setState(() => _error = l10n.leaveChooseType);
       return;
     }
     if (application == null) {
-      setState(() => _error = 'Choose your dates on the calendar.');
+      setState(() => _error = l10n.leaveApplyChooseDates);
       return;
     }
     if (application.reason.isEmpty) {
-      setState(() => _reasonError = 'Give a reason for your request.');
+      setState(() => _reasonError = l10n.leaveApplyReasonRequired);
       return;
     }
     if (_selected!.type.requiresAttachment == true && _attachment == null) {
@@ -126,15 +132,15 @@ class _LeaveApplyScreenState extends ConsumerState<LeaveApplyScreen> {
       // The list is now stale; drop it so returning shows the new request.
       ref.invalidate(leaveOverviewProvider);
       toast.show(
-        'Leave requested · waiting for approval',
+        l10n.leaveApplyRequested,
         onUndo: id == null
             ? null
             : () async {
                 try {
                   await api.withdraw(id);
-                  toast.show('Request withdrawn');
+                  toast.show(l10n.leaveApplyWithdrawn);
                 } on ApiFailure {
-                  toast.show('Could not withdraw — cancel it from Leave');
+                  toast.show(l10n.leaveApplyWithdrawFailed);
                 }
                 ref.invalidate(leaveOverviewProvider);
               },
@@ -147,9 +153,10 @@ class _LeaveApplyScreenState extends ConsumerState<LeaveApplyScreen> {
           _reasonError = failure.forField('description');
           final attachment = failure.forField('attachment');
           // The server's "This field is required." says nothing useful here.
+          // It comes in the server's language (pt-BR on Coagro RH).
           _attachmentError = attachment == null
               ? null
-              : (attachment == 'This field is required.'
+              : (_requiredMessages.contains(attachment)
                     ? _needsDocument
                     : attachment);
           _error = _reasonError == null && _attachmentError == null
@@ -182,7 +189,10 @@ class _LeaveApplyScreenState extends ConsumerState<LeaveApplyScreen> {
       backgroundColor: AppColors.bg,
       body: Column(
         children: [
-          AppTopBar(title: 'Apply for leave', onBack: () => context.pop()),
+          AppTopBar(
+            title: l10n.leaveApplyForLeave,
+            onBack: () => context.pop(),
+          ),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(
@@ -197,7 +207,7 @@ class _LeaveApplyScreenState extends ConsumerState<LeaveApplyScreen> {
                   const SizedBox(height: AppSpace.x14),
                 ],
 
-                const _Heading('Leave type'),
+                _Heading(l10n.leaveTypeLabel),
                 const SizedBox(height: AppSpace.x10),
                 _TypeGrid(
                   balances: balances,
@@ -211,14 +221,14 @@ class _LeaveApplyScreenState extends ConsumerState<LeaveApplyScreen> {
                 const SizedBox(height: AppSpace.x20),
                 Row(
                   children: [
-                    const Expanded(child: _Heading('Dates')),
+                    Expanded(child: _Heading(l10n.leaveApplyDates)),
                     Flexible(
                       // Align, or the value sits at the start of its half of the row:
                       // an Expanded label and a Flexible value split the width evenly.
                       child: Align(
                         alignment: AlignmentDirectional.centerEnd,
                         child: Text(
-                          'Tap a start day, then an end day',
+                          l10n.leaveApplyDatesHint,
                           textAlign: TextAlign.end,
                           style: AppText.meta.copyWith(fontSize: 11),
                         ),
@@ -244,13 +254,13 @@ class _LeaveApplyScreenState extends ConsumerState<LeaveApplyScreen> {
                     )
                   else ...[
                     _PartChips(
-                      label: 'First day',
+                      label: l10n.leaveApplyFirstDay,
                       value: _startBreakdown,
                       onChanged: (v) => setState(() => _startBreakdown = v),
                     ),
                     const SizedBox(height: AppSpace.x8),
                     _PartChips(
-                      label: 'Last day',
+                      label: l10n.leaveApplyLastDay,
                       value: _endBreakdown,
                       onChanged: (v) => setState(() => _endBreakdown = v),
                     ),
@@ -269,7 +279,7 @@ class _LeaveApplyScreenState extends ConsumerState<LeaveApplyScreen> {
                       : () => showLeaveForecast(
                           context,
                           forecast: forecast!.value!,
-                          leaveType: _selected?.type.name ?? 'Leave',
+                          leaveType: _selected?.type.name ?? l10n.commonLeave,
                           range: _rangeOf(application),
                         ),
                 ),
@@ -282,17 +292,17 @@ class _LeaveApplyScreenState extends ConsumerState<LeaveApplyScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const EyebrowLabel('Reason'),
+                      EyebrowLabel(l10n.commonReason),
                       TextField(
                         controller: _reason,
                         minLines: 2,
                         maxLines: 5,
                         style: AppText.body.copyWith(fontSize: 14),
-                        decoration: const InputDecoration(
+                        decoration: InputDecoration(
                           isDense: true,
                           border: InputBorder.none,
-                          contentPadding: EdgeInsets.only(top: 8),
-                          hintText: 'Why are you taking this leave?',
+                          contentPadding: const EdgeInsets.only(top: 8),
+                          hintText: l10n.leaveApplyReasonHint,
                         ),
                       ),
                     ],
@@ -319,7 +329,7 @@ class _LeaveApplyScreenState extends ConsumerState<LeaveApplyScreen> {
 
                 const SizedBox(height: AppSpace.x20),
                 AppButton(
-                  label: _busy ? 'Submitting…' : 'Submit request',
+                  label: _busy ? l10n.commonSubmitting : l10n.leaveApplySubmit,
                   onPressed: _busy ? null : _submit,
                 ),
               ],
@@ -364,10 +374,7 @@ class _TypeGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (balances.isEmpty) {
-      return Text(
-        'No leave types are assigned to you yet.',
-        style: AppText.body,
-      );
+      return Text(l10n.leaveApplyNoTypes, style: AppText.body);
     }
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -412,8 +419,8 @@ class _TypeCard extends StatelessWidget {
       checked: selected,
       button: true,
       label:
-          '${balance.type.name}, ${formatDays(days)} '
-          '${days == 1 ? 'day' : 'days'} available',
+          '${balance.type.name}, '
+          '${l10n.leaveDaysAvailableCount(days, formatDays(days))}',
       excludeSemantics: true,
       child: Pressable(
         onTap: onTap,
@@ -449,8 +456,7 @@ class _TypeCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${formatDays(days)} ${days == 1 ? 'day' : 'days'} '
-                      'available',
+                      l10n.leaveDaysAvailableCount(days, formatDays(days)),
                       style: AppText.meta.copyWith(
                         color: selected
                             ? AppColors.brandTintInk
@@ -568,7 +574,7 @@ class _RangeCalendarState extends State<_RangeCalendar> {
             children: [
               _ArrowButton(
                 icon: Icons.chevron_left,
-                label: 'Previous month',
+                label: l10n.leaveCalendarPreviousMonth,
                 onTap: () => _shift(-1),
               ),
               Expanded(
@@ -580,7 +586,7 @@ class _RangeCalendarState extends State<_RangeCalendar> {
               ),
               _ArrowButton(
                 icon: Icons.chevron_right,
-                label: 'Next month',
+                label: l10n.leaveCalendarNextMonth,
                 onTap: () => _shift(1),
               ),
             ],
@@ -588,11 +594,13 @@ class _RangeCalendarState extends State<_RangeCalendar> {
           const SizedBox(height: AppSpace.x6),
           Row(
             children: [
-              for (final d in const ['M', 'T', 'W', 'T', 'F', 'S', 'S'])
+              // Narrow weekday names in the app's language, Monday first.
+              // 1 Jan 2024 was a Monday.
+              for (var i = 0; i < 7; i++)
                 Expanded(
                   child: Center(
                     child: Text(
-                      d,
+                      DateFormat('EEEEE').format(DateTime(2024, 1, 1 + i)),
                       style: AppText.mono.copyWith(
                         fontSize: 10,
                         color: AppColors.ink4,
@@ -663,7 +671,7 @@ class _RangeCalendarState extends State<_RangeCalendar> {
                 ),
                 const SizedBox(width: AppSpace.x6),
                 Text(
-                  'holiday',
+                  l10n.leaveCalendarHoliday,
                   style: AppText.mono.copyWith(
                     fontSize: 10,
                     color: AppColors.ink3,
@@ -821,7 +829,7 @@ class _PartChips extends StatelessWidget {
               Semantics(
                 button: true,
                 selected: option == value,
-                label: '${label ?? 'Day'}: ${option.label}',
+                label: '${label ?? l10n.leaveApplyDay}: ${option.label}',
                 excludeSemantics: true,
                 child: Pressable(
                   onTap: () => onChanged(option),
@@ -894,10 +902,10 @@ class _SummaryCard extends StatelessWidget {
     final forecasted = forecast?.value?.kind == LeaveForecastKind.okForecast;
 
     if (a == null) {
-      range = 'No dates yet';
+      range = l10n.leaveApplyNoDates;
       days = '—';
       after = null;
-      note = 'Pick dates on the calendar to see the estimate.';
+      note = l10n.leaveApplyPickDates;
     } else {
       final fmt = DateFormat('d MMM');
       range = _rangeOf(a);
@@ -912,9 +920,9 @@ class _SummaryCard extends StatelessWidget {
         note = said.note;
         warn = said.warn;
       } else {
-        days =
-            'About ${formatDays(estimate)} '
-            '${estimate == 1 ? 'day' : 'days'}';
+        days = l10n.leaveApplyAbout(
+          l10n.leaveDayCount(estimate, formatDays(estimate)),
+        );
         final left = b == null ? null : b.totalDays - estimate;
         final crossed = [
           for (final h in holidays)
@@ -924,24 +932,20 @@ class _SummaryCard extends StatelessWidget {
         ];
         if (forecast?.isLoading == true) {
           after = null;
-          note = 'Checking your balance on these dates…';
+          note = l10n.leaveApplyChecking;
         } else {
           // No answer from the server (an older one, or it failed): the
           // form's own estimate against today's balance.
           after = left == null ? null : formatDays(left < 0 ? 0 : left);
           if (left != null && left < 0) {
             warn = true;
-            note =
-                'More than your ${formatDays(b!.totalDays)}-day balance — '
-                'the server may refuse it.';
+            note = l10n.leaveOverBalance(b!.totalDays, formatDays(b.totalDays));
           } else if (crossed.isNotEmpty) {
-            note =
-                '${crossed.join(' and ')} falls in this range — your leave '
-                'policy decides whether it counts.';
+            note = l10n.leaveApplyHolidayInRange(
+              crossed.join(l10n.leaveApplyHolidaysJoin),
+            );
           } else {
-            note =
-                'Weekends and holidays are counted by your company\'s '
-                'policy; the server confirms the final number.';
+            note = l10n.leaveApplyWeekendsNote;
           }
         }
       }
@@ -949,10 +953,13 @@ class _SummaryCard extends StatelessWidget {
 
     return Semantics(
       liveRegion: true,
-      label:
-          '${forecasted ? 'Forecasted request. ' : ''}'
-          '$range. $days.${after == null ? '' : ' Balance after $after.'} '
-          '$note',
+      label: [
+        if (forecasted) '${l10n.leaveApplyForecasted}.',
+        '$range.',
+        '$days.',
+        if (after != null) l10n.leaveApplyBalanceAfterSemantics(after),
+        note,
+      ].join(' '),
       excludeSemantics: true,
       child: Container(
         padding: const EdgeInsets.all(18),
@@ -964,7 +971,7 @@ class _SummaryCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (forecasted) ...[
-              const StatusChip('Forecasted request', tone: StatusTone.warning),
+              StatusChip(l10n.leaveApplyForecasted, tone: StatusTone.warning),
               const SizedBox(height: AppSpace.x12),
             ],
             Row(
@@ -996,7 +1003,7 @@ class _SummaryCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Text(
-                        'Balance after',
+                        l10n.leaveApplyBalanceAfter,
                         style: AppText.meta.copyWith(
                           fontSize: 11,
                           color: AppColors.onDark2,
@@ -1029,18 +1036,16 @@ class _SummaryCard extends StatelessWidget {
               const SizedBox(height: AppSpace.x8),
               Semantics(
                 button: true,
-                label: 'See how this is worked out',
+                label: l10n.leaveApplySeeHow,
                 excludeSemantics: true,
                 child: Pressable(
                   onTap: onShowForecast,
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      minHeight: kMinHitTarget,
-                    ),
+                    constraints: const BoxConstraints(minHeight: kMinHitTarget),
                     child: Align(
                       alignment: AlignmentDirectional.centerStart,
                       child: Text(
-                        'See the forecast',
+                        l10n.leaveApplySeeForecast,
                         style: AppText.meta.copyWith(
                           fontWeight: FontWeight.w800,
                           color: AppColors.surface,
@@ -1068,34 +1073,32 @@ String _rangeOf(LeaveApplication a) {
       : '${fmt.format(a.startDate)} – ${fmt.format(a.endDate)}';
 }
 
-/// "on 7 Dec 2026", or "that is due now" for a reset whose day has come.
-String _resetWhen(DateTime reset) {
+/// Whether a reset's day has come: one whose date has passed is applied at
+/// the next run, so it is due now rather than on a day to come.
+bool _isDue(DateTime reset) {
   final today = DateTime.now();
-  final due = !DateTime(
+  return !DateTime(
     reset.year,
     reset.month,
     reset.day,
   ).isAfter(DateTime(today.year, today.month, today.day));
-  return due ? 'that is due now' : 'on ${DateFormat('d MMM yyyy').format(reset)}';
 }
 
 /// The server's verdict in the summary card's words.
 ({String days, String? after, String note, bool warn}) _verdictSummary(
   LeaveForecast f,
 ) {
-  String count(double n) => '${formatDays(n)} ${n == 1 ? 'day' : 'days'}';
+  String count(double n) => l10n.leaveDayCount(n, formatDays(n));
   final held = f.pending > 0
-      ? ' Requests waiting for approval already hold ${count(f.pending)}.'
+      ? ' ${l10n.leaveVerdictHeld(count(f.pending))}'
       : '';
 
   if (f.requestedDays <= 0) {
     return (
-      days: '0 days',
+      days: count(0),
       after: null,
       warn: true,
-      note:
-          'These dates give 0 leave days for this leave type, so the '
-          'request cannot be submitted.',
+      note: l10n.leaveVerdictZero,
     );
   }
   final days = count(f.requestedDays);
@@ -1104,7 +1107,7 @@ String _resetWhen(DateTime reset) {
       days: days,
       after: null,
       warn: false,
-      note: 'This leave type has no day limit.',
+      note: l10n.leaveVerdictUnlimited,
     );
   }
   final left = f.left ?? 0;
@@ -1117,52 +1120,46 @@ String _resetWhen(DateTime reset) {
         after: after,
         warn: true,
         note:
-            'Short by ${count(f.shortBy)}. You have '
-            '${count(free < 0 ? 0 : free)} available on these dates.$held',
+            '${l10n.leaveVerdictShort(count(f.shortBy), count(free < 0 ? 0 : free))}'
+            '$held',
       );
     case LeaveForecastKind.okForecast:
       final reset = f.resetOn;
-      final today = DateTime.now();
-      // A reset whose date has passed is applied at the next run, so it is
-      // due now rather than on a day to come.
-      final due =
-          reset != null &&
-          !DateTime(
-            reset.year,
-            reset.month,
-            reset.day,
-          ).isAfter(DateTime(today.year, today.month, today.day));
-      final resets = due
-          ? 'Your leave reset is due now, so these dates are taken from the '
-                'new balance of ${count(f.available)}.'
-          : 'These dates fall after your leave resets'
-                '${reset == null ? '' : ' on ${DateFormat('d MMM yyyy').format(reset)}'}'
-                ', so they are taken from the new balance of '
-                '${count(f.available)}.';
+      final available = count(f.available);
+      final resets = reset == null
+          ? l10n.leaveVerdictReset(available)
+          : _isDue(reset)
+          ? l10n.leaveVerdictResetDue(available)
+          : l10n.leaveVerdictResetOn(
+              DateFormat('d MMM yyyy').format(reset),
+              available,
+            );
       return (
         days: days,
         after: after,
         warn: false,
         note:
-            'Today you have ${count(f.balanceNow)}. $resets '
-            'Approving it brings that reset forward.$held',
+            '${l10n.leaveVerdictToday(count(f.balanceNow))} $resets '
+            '${l10n.leaveVerdictBringsForward}$held',
       );
     case LeaveForecastKind.okNow:
       final refilled = f.refilledOn;
       final leftNow = f.leftNow;
       // The leave comes off today's balance; the reset after it refills what
       // is left, and the balance after is counted once that has happened.
-      final refill = refilled == null || leftNow == null
-          ? ''
-          : ', which leaves ${formatDays(leftNow < 0 ? 0 : leftNow)} for now. '
-                'The balance after counts your leave reset '
-                '${_resetWhen(refilled)}';
-      return (
-        days: days,
-        after: after,
-        warn: false,
-        note: 'Taken from your balance as it stands today$refill.$held',
-      );
+      final String taken;
+      if (refilled == null || leftNow == null) {
+        taken = l10n.leaveVerdictFromToday;
+      } else {
+        final kept = formatDays(leftNow < 0 ? 0 : leftNow);
+        taken = _isDue(refilled)
+            ? l10n.leaveVerdictFromTodayRefillDue(kept)
+            : l10n.leaveVerdictFromTodayRefillOn(
+                kept,
+                DateFormat('d MMM yyyy').format(refilled),
+              );
+      }
+      return (days: days, after: after, warn: false, note: '$taken$held');
   }
 }
 

@@ -7,6 +7,7 @@ import '../../../core/api/api_failure.dart';
 import '../../../core/scope.dart';
 import '../../../core/theme/platform_chrome.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/horilla_mark.dart';
 import '../../../shared/widgets/pressable.dart';
@@ -109,7 +110,7 @@ class _HomeBody extends ConsumerWidget {
 
               const SizedBox(height: 22),
               Text(
-                'Quick actions',
+                l10n.homeQuickActions,
                 style: AppText.cardTitle.copyWith(
                   fontSize: 15,
                   fontWeight: FontWeight.w800,
@@ -124,14 +125,14 @@ class _HomeBody extends ConsumerWidget {
                   if (Modules.leave) ...[
                     QuickAction(
                       icon: Icons.event_available_outlined,
-                      label: 'Apply leave',
+                      label: l10n.homeActionApplyLeave,
                       onTap: () => context.go('/time/leave/apply'),
                     ),
                     // The balances screen's only way in: "Apply leave" goes
                     // straight to the form, as the handoff draws it.
                     QuickAction(
                       icon: Icons.donut_large_outlined,
-                      label: 'Leave balances',
+                      label: l10n.homeActionLeaveBalances,
                       tone: QuickActionTone.success,
                       onTap: () => context.go('/time/leave'),
                     ),
@@ -139,28 +140,28 @@ class _HomeBody extends ConsumerWidget {
                   if (Modules.attendance)
                     QuickAction(
                       icon: Icons.schedule_outlined,
-                      label: 'Attendance',
+                      label: l10n.homeActionAttendance,
                       tone: QuickActionTone.warning,
                       onTap: () => context.go('/time'),
                     ),
                   if (Modules.employee)
                     QuickAction(
                       icon: Icons.group_outlined,
-                      label: 'Directory',
+                      label: l10n.homeActionDirectory,
                       tone: QuickActionTone.info,
                       onTap: () => context.go('/team/directory'),
                     ),
                   if (Modules.payroll)
                     QuickAction(
                       icon: Icons.receipt_long_outlined,
-                      label: 'Payslips',
+                      label: l10n.homeActionPayslips,
                       tone: QuickActionTone.warning,
                       onTap: () => context.go('/requests/payslips'),
                     ),
                   if (Modules.requests)
                     QuickAction(
                       icon: Icons.add,
-                      label: 'New request',
+                      label: l10n.homeActionNewRequest,
                       onTap: () => context.go('/requests'),
                     ),
                 ],
@@ -200,9 +201,9 @@ class _HomeAppBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final greeting = switch (DateTime.now().hour) {
-      < 12 => 'Good morning',
-      < 17 => 'Good afternoon',
-      _ => 'Good evening',
+      < 12 => l10n.homeGoodMorning,
+      < 17 => l10n.homeGoodAfternoon,
+      _ => l10n.homeGoodEvening,
     };
 
     return Padding(
@@ -217,7 +218,7 @@ class _HomeAppBar extends StatelessWidget {
               children: [
                 Text(greeting, style: AppText.meta.copyWith(fontSize: 11)),
                 Text(
-                  name.isEmpty ? 'Welcome' : name,
+                  name.isEmpty ? l10n.homeWelcome : name,
                   style: AppText.cardTitle.copyWith(
                     fontSize: 16,
                     letterSpacing: -0.3,
@@ -232,7 +233,7 @@ class _HomeAppBar extends StatelessWidget {
           const SizedBox(width: AppSpace.x4),
           Semantics(
             button: true,
-            label: 'My profile',
+            label: l10n.homeMyProfile,
             excludeSemantics: true,
             child: Pressable(
               onTap: () => context.go('/me'),
@@ -294,7 +295,9 @@ class _NotificationBell extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: unread > 0 ? 'Notifications, $unread unread' : 'Notifications',
+      label: unread > 0
+          ? l10n.homeNotificationsUnread(unread)
+          : l10n.homeNotifications,
       excludeSemantics: true,
       child: Pressable(
         onTap: () => context.go('/home/notifications'),

@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import '../../../core/api/api_failure.dart';
 import '../../../core/auth/session.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/app_primitives.dart';
@@ -87,7 +88,9 @@ class _ShiftRequestScreenState extends ConsumerState<ShiftRequestScreen> {
     final selected = _selected;
     if (selected == null) {
       setState(
-        () => _error = _forShift ? 'Choose a shift.' : 'Choose a work type.',
+        () => _error = _forShift
+            ? l10n.requestsShiftChooseShift
+            : l10n.requestsShiftChooseWorkType,
       );
       return;
     }
@@ -95,14 +98,11 @@ class _ShiftRequestScreenState extends ConsumerState<ShiftRequestScreen> {
     // permanent flag, and otherwise answers "Requested till field is
     // required."
     if (!_permanent && _till == null) {
-      setState(
-        () =>
-            _error = 'Choose an end date, or mark this as a permanent change.',
-      );
+      setState(() => _error = l10n.requestsShiftChooseEnd);
       return;
     }
     if (_reason.text.trim().isEmpty) {
-      setState(() => _reasonError = 'Give a reason for the change.');
+      setState(() => _reasonError = l10n.requestsShiftReasonError);
       return;
     }
 
@@ -126,7 +126,9 @@ class _ShiftRequestScreenState extends ConsumerState<ShiftRequestScreen> {
       ref
           .read(toastProvider.notifier)
           .show(
-            _forShift ? 'Shift change requested' : 'Work type change requested',
+            _forShift
+                ? l10n.requestsShiftRequested
+                : l10n.requestsWorkTypeRequested,
           );
       if (mounted) context.pop(true);
     } on ApiFailure catch (failure) {
@@ -142,7 +144,10 @@ class _ShiftRequestScreenState extends ConsumerState<ShiftRequestScreen> {
       backgroundColor: AppColors.bg,
       body: Column(
         children: [
-          AppTopBar(title: 'Shift / work type', onBack: () => context.pop()),
+          AppTopBar(
+            title: l10n.requestsMenuShiftWorkType,
+            onBack: () => context.pop(),
+          ),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(
@@ -166,7 +171,7 @@ class _ShiftRequestScreenState extends ConsumerState<ShiftRequestScreen> {
                 ),
 
                 const SizedBox(height: AppSpace.x18),
-                const EyebrowLabel('Requested'),
+                EyebrowLabel(l10n.requestsShiftRequestedLabel),
                 const SizedBox(height: AppSpace.x10),
                 _OptionChips(
                   forShift: _forShift,
@@ -179,7 +184,7 @@ class _ShiftRequestScreenState extends ConsumerState<ShiftRequestScreen> {
                   child: Column(
                     children: [
                       _DateRow(
-                        label: 'From',
+                        label: l10n.requestsShiftFrom,
                         date: _from,
                         onTap: () => _pickDate(isFrom: true),
                       ),
@@ -193,9 +198,9 @@ class _ShiftRequestScreenState extends ConsumerState<ShiftRequestScreen> {
                             child: Opacity(
                               opacity: _permanent ? 0.4 : 1,
                               child: _DateRow(
-                                label: 'To',
+                                label: l10n.requestsShiftTo,
                                 date: _till,
-                                placeholder: 'Open-ended',
+                                placeholder: l10n.requestsShiftOpenEnded,
                                 onTap: _permanent
                                     ? null
                                     : () => _pickDate(isFrom: false),
@@ -212,7 +217,7 @@ class _ShiftRequestScreenState extends ConsumerState<ShiftRequestScreen> {
                         children: [
                           Expanded(
                             child: Text(
-                              'Permanent change',
+                              l10n.requestsShiftPermanent,
                               style: AppText.cardTitle.copyWith(fontSize: 14),
                             ),
                           ),
@@ -239,17 +244,17 @@ class _ShiftRequestScreenState extends ConsumerState<ShiftRequestScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const EyebrowLabel('Reason'),
+                      EyebrowLabel(l10n.commonReason),
                       TextField(
                         controller: _reason,
                         minLines: 2,
                         maxLines: 5,
                         style: AppText.body.copyWith(fontSize: 14),
-                        decoration: const InputDecoration(
+                        decoration: InputDecoration(
                           isDense: true,
                           border: InputBorder.none,
-                          contentPadding: EdgeInsets.only(top: 8),
-                          hintText: 'Why do you need this change?',
+                          contentPadding: const EdgeInsets.only(top: 8),
+                          hintText: l10n.requestsShiftReasonHint,
                         ),
                       ),
                     ],
@@ -265,7 +270,9 @@ class _ShiftRequestScreenState extends ConsumerState<ShiftRequestScreen> {
 
                 const SizedBox(height: AppSpace.x20),
                 AppButton(
-                  label: _busy ? 'Submitting…' : 'Submit request',
+                  label: _busy
+                      ? l10n.commonSubmitting
+                      : l10n.requestsShiftSubmit,
                   onPressed: _busy ? null : _submit,
                 ),
               ],
@@ -293,9 +300,9 @@ class _Segmented extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Expanded(child: _segment('Shift change', true)),
+          Expanded(child: _segment(l10n.requestsKindShift, true)),
           const SizedBox(width: 4),
-          Expanded(child: _segment('Work type', false)),
+          Expanded(child: _segment(l10n.commonWorkType, false)),
         ],
       ),
     );
@@ -354,8 +361,8 @@ class _OptionChips extends ConsumerWidget {
         if (list.isEmpty) {
           return Text(
             forShift
-                ? 'No shifts are configured.'
-                : 'No work types are configured.',
+                ? l10n.requestsShiftNoShifts
+                : l10n.requestsShiftNoWorkTypes,
             style: AppText.body,
           );
         }
@@ -406,7 +413,7 @@ class _OptionChips extends ConsumerWidget {
         );
       },
       error: (error, _) => Text(
-        error is ApiFailure ? error.message : 'Could not load the options.',
+        error is ApiFailure ? error.message : l10n.requestsShiftOptionsError,
         style: AppText.meta.copyWith(color: AppColors.danger),
       ),
       loading: () => const SizedBox(

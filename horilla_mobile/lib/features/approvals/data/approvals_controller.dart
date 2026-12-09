@@ -21,6 +21,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_failure.dart';
 import '../../../core/auth/session.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/toast.dart';
 import 'approval_models.dart';
 import 'approvals_api.dart';
@@ -63,11 +64,13 @@ class ApprovalsController extends AsyncNotifier<ApprovalInbox> {
     _held[item.key] = Timer(undoWindow, () => _commit(item, approve));
     _publish();
 
-    final verb = approve ? 'Approved' : 'Rejected';
+    final whose = _whose(item);
     ref
         .read(toastProvider.notifier)
         .show(
-          '$verb · ${_possessive(item.name)} ${item.kind.label.toLowerCase()}',
+          approve
+              ? l10n.approvalsToastApproved(whose)
+              : l10n.approvalsToastRejected(whose),
           onUndo: () => undo(item),
         );
   }
@@ -96,16 +99,21 @@ class ApprovalsController extends AsyncNotifier<ApprovalInbox> {
       ref
           .read(toastProvider.notifier)
           .show(
-            "Couldn't ${approve ? 'approve' : 'reject'} "
-            '${_possessive(item.name)} ${item.kind.label.toLowerCase()}: '
-            '${failure.message}',
+            approve
+                ? l10n.approvalsApproveFailed(_whose(item), failure.message)
+                : l10n.approvalsRejectFailed(_whose(item), failure.message),
           );
     }
   }
 
-  static String _possessive(String name) {
-    final first = name.split(' ').first;
-    return first.endsWith('s') ? "$first'" : "$first's";
+  /// "Arun's leave" -- whose request, and what kind.
+  static String _whose(ApprovalItem item) {
+    final first = item.name.split(' ').first;
+    return l10n.approvalsItemOf(
+      first.endsWith('s') ? "$first'" : "$first's",
+      first,
+      item.kind.label.toLowerCase(),
+    );
   }
 }
 

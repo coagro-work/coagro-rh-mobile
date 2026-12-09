@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/api/api_failure.dart';
 import '../../../core/auth/session.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/app_primitives.dart';
@@ -51,11 +52,11 @@ class _AssetRequestScreenState extends ConsumerState<AssetRequestScreen> {
 
     final selected = _selected;
     if (selected == null) {
-      setState(() => _error = 'Choose what you need.');
+      setState(() => _error = l10n.requestsAssetChooseError);
       return;
     }
     if (_reason.text.trim().isEmpty) {
-      setState(() => _reasonError = 'Say what it is for.');
+      setState(() => _reasonError = l10n.requestsAssetReasonError);
       return;
     }
 
@@ -71,7 +72,7 @@ class _AssetRequestScreenState extends ConsumerState<AssetRequestScreen> {
             session.user.id,
           );
       ref.invalidate(requestInboxProvider);
-      ref.read(toastProvider.notifier).show('Asset request sent');
+      ref.read(toastProvider.notifier).show(l10n.requestsAssetSent);
       if (mounted) context.pop(true);
     } on ApiFailure catch (failure) {
       if (mounted) setState(() => _error = failure.message);
@@ -88,7 +89,10 @@ class _AssetRequestScreenState extends ConsumerState<AssetRequestScreen> {
       backgroundColor: AppColors.bg,
       body: Column(
         children: [
-          AppTopBar(title: 'Request an asset', onBack: () => context.pop()),
+          AppTopBar(
+            title: l10n.requestsAssetTitle,
+            onBack: () => context.pop(),
+          ),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(
@@ -103,13 +107,13 @@ class _AssetRequestScreenState extends ConsumerState<AssetRequestScreen> {
                   const SizedBox(height: AppSpace.x14),
                 ],
 
-                const EyebrowLabel('Category'),
+                EyebrowLabel(l10n.requestsAssetCategory),
                 const SizedBox(height: AppSpace.x10),
                 categories.when(
                   data: (list) {
                     if (list.isEmpty) {
                       return Text(
-                        'No asset categories are configured.',
+                        l10n.requestsAssetNoCategories,
                         style: AppText.body,
                       );
                     }
@@ -129,7 +133,7 @@ class _AssetRequestScreenState extends ConsumerState<AssetRequestScreen> {
                   error: (error, _) => Text(
                     error is ApiFailure
                         ? error.message
-                        : 'Could not load categories.',
+                        : l10n.requestsAssetCategoriesError,
                     style: AppText.meta.copyWith(color: AppColors.danger),
                   ),
                   loading: () => const SizedBox(
@@ -149,9 +153,8 @@ class _AssetRequestScreenState extends ConsumerState<AssetRequestScreen> {
                   const SizedBox(height: AppSpace.x10),
                   Text(
                     _selected!.available > 0
-                        ? 'In stock · ${_selected!.available} available'
-                        : 'None currently in stock — the request still '
-                              'reaches IT for the next order.',
+                        ? l10n.requestsAssetInStock(_selected!.available)
+                        : l10n.requestsAssetNoneInStock,
                     style: AppText.meta.copyWith(
                       color: _selected!.available > 0
                           ? AppColors.success
@@ -169,17 +172,17 @@ class _AssetRequestScreenState extends ConsumerState<AssetRequestScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const EyebrowLabel('Justification'),
+                      EyebrowLabel(l10n.requestsAssetJustification),
                       TextField(
                         controller: _reason,
                         minLines: 2,
                         maxLines: 5,
                         style: AppText.body.copyWith(fontSize: 14),
-                        decoration: const InputDecoration(
+                        decoration: InputDecoration(
                           isDense: true,
                           border: InputBorder.none,
-                          contentPadding: EdgeInsets.only(top: 8),
-                          hintText: 'What is it for?',
+                          contentPadding: const EdgeInsets.only(top: 8),
+                          hintText: l10n.requestsAssetJustificationHint,
                         ),
                       ),
                     ],
@@ -195,7 +198,9 @@ class _AssetRequestScreenState extends ConsumerState<AssetRequestScreen> {
 
                 const SizedBox(height: AppSpace.x20),
                 AppButton(
-                  label: _busy ? 'Sending…' : 'Send request',
+                  label: _busy
+                      ? l10n.requestsAssetSending
+                      : l10n.requestsAssetSend,
                   onPressed: _busy ? null : _submit,
                 ),
               ],
@@ -223,7 +228,7 @@ class _CategoryChip extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: '${category.name}, ${category.available} available',
+      label: l10n.requestsAssetChipSemantics(category.name, category.available),
       excludeSemantics: true,
       child: Pressable(
         onTap: onTap,

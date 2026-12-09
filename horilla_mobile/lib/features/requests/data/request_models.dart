@@ -12,28 +12,36 @@
 library;
 
 import '../../../core/api/attachment.dart';
+import '../../../l10n/l10n.dart';
 
 enum RequestKind {
-  shift('Shift change'),
-  workType('Work type'),
-  asset('Asset'),
-  reimbursement('Reimbursement'),
-  attendance('Attendance fix');
+  shift,
+  workType,
+  asset,
+  reimbursement,
+  attendance;
 
-  const RequestKind(this.label);
-
-  final String label;
+  String get label => switch (this) {
+    RequestKind.shift => l10n.requestsKindShift,
+    RequestKind.workType => l10n.commonWorkType,
+    RequestKind.asset => l10n.requestsKindAsset,
+    RequestKind.reimbursement => l10n.commonReimbursement,
+    RequestKind.attendance => l10n.requestsKindAttendance,
+  };
 }
 
 enum RequestState {
-  pending('Pending'),
-  approved('Approved'),
-  rejected('Rejected'),
-  cancelled('Cancelled');
+  pending,
+  approved,
+  rejected,
+  cancelled;
 
-  const RequestState(this.label);
-
-  final String label;
+  String get label => switch (this) {
+    RequestState.pending => l10n.commonPending,
+    RequestState.approved => l10n.commonApproved,
+    RequestState.rejected => l10n.commonRejected,
+    RequestState.cancelled => l10n.commonCancelled,
+  };
 
   bool get isOpen => this == RequestState.pending;
 }
@@ -100,7 +108,8 @@ class WorkRequest {
     final detail = [
       // Only worth a line when it is not already the title.
       if (askedName != null && askedName != title) askedName,
-      if (previous is String && previous.isNotEmpty) 'from $previous',
+      if (previous is String && previous.isNotEmpty)
+        l10n.requestsFromPrevious(previous),
     ].join(' · ');
 
     return WorkRequest(

@@ -4,6 +4,7 @@ import '../../../core/api/api_client.dart';
 import '../../../core/api/api_failure.dart';
 import '../../../core/api/auth_interceptor.dart';
 import '../../../core/api/server_mode.dart';
+import '../../../l10n/l10n.dart';
 import 'auth_models.dart';
 
 /// Which Horilla servers the app talks to, and how it tells them apart.
@@ -54,8 +55,7 @@ class AuthApi {
     if (info == null) return ServerMode.compat;
     if (info.apiContract < kMinimumApiContract) {
       throw ApiIncompatibleServer(
-        'This server speaks Horilla API contract ${info.apiContract}. The app '
-        'needs contract $kMinimumApiContract or newer.',
+        l10n.signInContractTooOld(info.apiContract, kMinimumApiContract),
       );
     }
     return ServerMode.full;
@@ -83,10 +83,7 @@ class AuthApi {
       return;
     }
     if (response.statusCode == 404) {
-      throw const ApiIncompatibleServer(
-        'This server runs a Horilla release older than 1.4. The app needs '
-        'Horilla 1.4 or newer.',
-      );
+      throw ApiIncompatibleServer(l10n.signInReleaseTooOld);
     }
   }
 
@@ -222,10 +219,7 @@ class AuthApi {
       if (status == 403 &&
           detail is String &&
           detail.contains('credentials were not provided')) {
-        throw const ApiIncompatibleServer(
-          'This server runs Horilla 1.6.0, which has a sign-in bug. Update '
-          'it to 1.6.1 or newer to use the app.',
-        );
+        throw ApiIncompatibleServer(l10n.signInBuggyRelease);
       }
       final failure = e.error;
       throw failure is ApiFailure ? failure : const ApiUnknown();

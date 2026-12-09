@@ -9,6 +9,8 @@ library;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 
+import '../../../l10n/l10n.dart';
+
 /// Why a position could not be read. Each needs different words, because each
 /// needs a different action from the person holding the phone.
 enum LocationProblem {
@@ -60,9 +62,9 @@ class GeolocatorLocationService implements LocationService {
   @override
   Future<Coordinates> current() async {
     if (!await Geolocator.isLocationServiceEnabled()) {
-      throw const LocationFailure(
+      throw LocationFailure(
         LocationProblem.servicesDisabled,
-        'Location is switched off on this device. Turn it on to clock in.',
+        l10n.punchLocationOff,
       );
     }
 
@@ -72,17 +74,13 @@ class GeolocatorLocationService implements LocationService {
     }
 
     if (permission == LocationPermission.deniedForever) {
-      throw const LocationFailure(
+      throw LocationFailure(
         LocationProblem.deniedForever,
-        'Location access is blocked for this app. Allow it in Settings to '
-        'clock in.',
+        l10n.punchLocationBlocked,
       );
     }
     if (permission == LocationPermission.denied) {
-      throw const LocationFailure(
-        LocationProblem.denied,
-        'Your workplace requires your location to clock in.',
-      );
+      throw LocationFailure(LocationProblem.denied, l10n.punchLocationRequired);
     }
 
     try {
@@ -100,10 +98,9 @@ class GeolocatorLocationService implements LocationService {
         accuracy: position.accuracy,
       );
     } on Exception {
-      throw const LocationFailure(
+      throw LocationFailure(
         LocationProblem.unavailable,
-        'Could not get your location. Try again somewhere with a clearer '
-        'signal.',
+        l10n.punchLocationUnavailable,
       );
     }
   }

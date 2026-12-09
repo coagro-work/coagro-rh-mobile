@@ -2,17 +2,23 @@
 library;
 
 import '../../../core/api/attachment.dart';
+import '../../../l10n/l10n.dart';
 
 /// Half-day handling, as the server names it.
 enum LeaveBreakdown {
-  fullDay('full_day', 'Full day'),
-  firstHalf('first_half', 'First half'),
-  secondHalf('second_half', 'Second half');
+  fullDay('full_day'),
+  firstHalf('first_half'),
+  secondHalf('second_half');
 
-  const LeaveBreakdown(this.wire, this.label);
+  const LeaveBreakdown(this.wire);
 
   final String wire;
-  final String label;
+
+  String get label => switch (this) {
+    LeaveBreakdown.fullDay => l10n.leaveBreakdownFullDay,
+    LeaveBreakdown.firstHalf => l10n.leaveBreakdownFirstHalf,
+    LeaveBreakdown.secondHalf => l10n.leaveBreakdownSecondHalf,
+  };
 
   static LeaveBreakdown fromWire(Object? value) => LeaveBreakdown.values
       .firstWhere((b) => b.wire == value, orElse: () => LeaveBreakdown.fullDay);
@@ -21,20 +27,27 @@ enum LeaveBreakdown {
 /// Where a request has got to. Unknown values fall back to [requested] rather
 /// than throwing: a server that adds a status should not break the screen.
 enum LeaveStatus {
-  requested('requested', 'Pending'),
-  approved('approved', 'Approved'),
+  requested('requested'),
+  approved('approved'),
   // The leave is still approved and still in force -- the server keeps it in
   // LEAVE_IN_EFFECT_STATUSES until a manager decides on the cancellation.
   // Falling back to `requested` here (as any unknown status does) would have
   // told the employee the opposite of the truth.
-  cancelRequested('cancel_requested', 'Cancellation requested'),
-  cancelled('cancelled', 'Cancelled'),
-  rejected('rejected', 'Rejected');
+  cancelRequested('cancel_requested'),
+  cancelled('cancelled'),
+  rejected('rejected');
 
-  const LeaveStatus(this.wire, this.label);
+  const LeaveStatus(this.wire);
 
   final String wire;
-  final String label;
+
+  String get label => switch (this) {
+    LeaveStatus.requested => l10n.commonPending,
+    LeaveStatus.approved => l10n.commonApproved,
+    LeaveStatus.cancelRequested => l10n.leaveStatusCancelRequested,
+    LeaveStatus.cancelled => l10n.commonCancelled,
+    LeaveStatus.rejected => l10n.commonRejected,
+  };
 
   static LeaveStatus fromWire(Object? value) => LeaveStatus.values.firstWhere(
     (s) => s.wire == value,
@@ -279,8 +292,13 @@ class LeaveForecastQuery {
       other.endBreakdown == endBreakdown;
 
   @override
-  int get hashCode =>
-      Object.hash(leaveTypeId, startDate, endDate, startBreakdown, endBreakdown);
+  int get hashCode => Object.hash(
+    leaveTypeId,
+    startDate,
+    endDate,
+    startBreakdown,
+    endBreakdown,
+  );
 }
 
 /// Where a leave lands against the balance.

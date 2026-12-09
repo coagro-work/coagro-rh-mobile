@@ -12,7 +12,10 @@ library;
 
 import 'dart:math' as math;
 
+import 'package:intl/intl.dart';
+
 import '../../home/data/home_models.dart';
+import '../../../l10n/l10n.dart';
 
 /// Mean Earth radius in metres, which is what geopy's `geodesic` approximates
 /// closely enough at fence distances (tens to hundreds of metres).
@@ -70,15 +73,14 @@ class FencePosition {
   String get description {
     final named = severalSites && siteName != null;
     if (isInside) {
+      final edge = formatDistance(radius - distanceFromCentre);
       return named
-          ? 'Inside $siteName · ${formatDistance(radius - distanceFromCentre)} '
-                'from its edge'
-          : 'Inside the fence · ${formatDistance(radius - distanceFromCentre)} '
-                'from its edge';
+          ? l10n.punchInsideSiteFromEdge(siteName!, edge)
+          : l10n.punchInsideFenceFromEdge(edge);
     }
     return named
-        ? '${formatDistance(metresOutside)} from the nearest place, $siteName'
-        : '${formatDistance(metresOutside)} outside the fence';
+        ? l10n.punchFromNearestPlace(formatDistance(metresOutside), siteName!)
+        : l10n.punchDistanceOutsideFence(formatDistance(metresOutside));
   }
 }
 
@@ -87,7 +89,8 @@ class FencePosition {
 String formatDistance(double metres) {
   final m = metres < 0 ? 0.0 : metres;
   if (m < 1000) return '${m.round()} m';
-  if (m < 10000) return '${(m / 1000).toStringAsFixed(1)} km';
+  // The locale's decimal mark: "1.2 km" in English, "1,2 km" in pt-BR.
+  if (m < 10000) return '${NumberFormat('0.0').format(m / 1000)} km';
   return '${(m / 1000).round()} km';
 }
 
