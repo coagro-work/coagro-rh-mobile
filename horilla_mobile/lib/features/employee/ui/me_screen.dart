@@ -183,7 +183,7 @@ class MeScreen extends ConsumerWidget {
                   child: Text(
                     // The host is already a row above; the footer names only
                     // the app and its build.
-                    ['Horilla HR', ?version].join(' · '),
+                    ['Coagro RH', ?version].join(' · '),
                     textAlign: TextAlign.center,
                     style: AppText.mono.copyWith(
                       fontSize: 11,

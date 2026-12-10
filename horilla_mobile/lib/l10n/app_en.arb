@@ -1,11 +1,11 @@
 {
   "@@locale": "en",
-  "appTitle": "Horilla HR",
+  "appTitle": "Coagro RH",
   "signInHeadline": "Your workday,\nin your pocket.",
   "@signInHeadline": {
     "description": "Sign-in screen headline. The line break is intentional; it is set as two lines in the design."
   },
-  "signInSubcopy": "Punch in, book leave and track approvals on your company's Horilla HRMS.",
+  "signInSubcopy": "Punch in, book leave and track approvals on Coagro RH.",
   "signInServerLabel": "Server",
   "signInServerHint": "https://hr.yourcompany.com",
   "signInUsernameLabel": "Username",
@@ -57,7 +57,7 @@
   "apiValidation": "Please check the form.",
   "apiThrottled": "Too many requests. Try again shortly.",
   "apiLockedOut": "Too many failed sign-in attempts. Try again later.",
-  "apiIncompatibleServer": "This doesn't look like a Horilla server.",
+  "apiIncompatibleServer": "This doesn't look like a Coagro RH server.",
   "apiServer": "The server had a problem. Try again.",
   "apiUnknown": "Something went wrong.",
   "apiRequestCancelled": "Request cancelled.",
@@ -67,8 +67,8 @@
   "apiHostInvalid": "That doesn't look like a server address.",
   "apiHostScheme": "Use http:// or https://",
   "apiHostPublicHttp": "Public servers must use https:// — http is only allowed on a local network.",
-  "apiMissingMobileApi": "Signed in, but this Horilla server is missing the mobile API. It needs updating before the app can use it.",
-  "lockReason": "Unlock Horilla HR",
+  "apiMissingMobileApi": "Signed in, but this Coagro RH server is missing the mobile API. It needs updating before the app can use it.",
+  "lockReason": "Unlock Coagro RH",
   "@lockReason": {
     "description": "Reason shown by the system biometric prompt."
   },
@@ -104,7 +104,7 @@
   "sharedCouldNotLoad": "Could not load",
   "sharedTapToRetry": "Tap to try again",
   "sharedNotAvailableYet": "Not available yet",
-  "sharedNotInThisBuild": "{title} is not part of this version of the app. Use the Horilla web app for now.",
+  "sharedNotInThisBuild": "{title} is not part of this version of the app. Use the Coagro RH web app for now.",
   "@sharedNotInThisBuild": {
     "placeholders": {
       "title": {
@@ -327,7 +327,7 @@
       }
     }
   },
-  "approvalsRejectOnWeb": "To reject this request, use Horilla on the web.",
+  "approvalsRejectOnWeb": "To reject this request, use Coagro RH on the web.",
   "approvalsCancelLeave": "Cancel {leaveType}",
   "@approvalsCancelLeave": {
     "description": "What a leave-cancellation request asks for; leaveType is the leave type name or approvalsLeaveLower.",
@@ -434,7 +434,7 @@
       }
     }
   },
-  "approvalsRejectOnWebApp": "To reject this one, use the Horilla web app.",
+  "approvalsRejectOnWebApp": "To reject this one, use the Coagro RH web app.",
   "approvalsAgeMinutes": "{count}m",
   "@approvalsAgeMinutes": {
     "description": "How long ago a request was submitted, in minutes (compact).",
@@ -486,7 +486,7 @@
     }
   },
   "announcementsAttachments": "Attachments",
-  "announcementsOpenOnWeb": "Open Horilla on the web to download",
+  "announcementsOpenOnWeb": "Open Coagro RH on the web to download",
   "homeWorkplace": "Workplace",
   "@homeWorkplace": {
     "description": "Fallback name for a geofenced place the server sent without a name."
@@ -1356,7 +1356,7 @@
   "employeeServer": "Server",
   "employeeSignOut": "Sign out",
   "employeeInThisVersion": "In this version",
-  "employeeVersionScope": "Attendance, leave, payslips, requests and your team directory. Helpdesk is in the Horilla web app for now.",
+  "employeeVersionScope": "Attendance, leave, payslips, requests and your team directory. Helpdesk is in the Coagro RH web app for now.",
   "employeeRoleHrExecutive": "HR executive",
   "employeeRoleManager": "Manager",
   "employeeLoadDetailsFailed": "Could not load your details.",
@@ -1448,11 +1448,11 @@
   "faceTakePhoto": "Take photo",
   "faceRetake": "Retake",
   "faceUsePhoto": "Use this photo",
-  "faceCameraOffEnrol": "Camera access is off for Horilla HR. Turn it on in Settings to enrol a reference photo.",
+  "faceCameraOffEnrol": "Camera access is off for Coagro RH. Turn it on in Settings to enrol a reference photo.",
   "faceNoCamera": "No usable camera was found on this device.",
   "faceConfirmTitle": "Confirm it's you",
   "faceHoldCamera": "Hold the front camera up so your face is in frame.",
-  "faceCameraOffPunch": "Camera access is off for Horilla HR, so this step can't run. Turn it on in Settings, or skip and punch without it.",
+  "faceCameraOffPunch": "Camera access is off for Coagro RH, so this step can't run. Turn it on in Settings, or skip and punch without it.",
   "faceSkipAndPunch": "Skip and punch anyway",
   "leaveDayCount": "{count, plural, =1{{days} day} other{{days} days}}",
   "@leaveDayCount": {

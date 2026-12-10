@@ -12,7 +12,7 @@
 		<string>en</string>
 	</array>
 	<key>CFBundleDisplayName</key>
-	<string>Horilla</string>
+	<string>Coagro RH</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -20,7 +20,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>Horilla</string>
+	<string>Coagro RH</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -39,7 +39,7 @@
 	<key>NSCameraUsageDescription</key>
 	<string>O app precisa da câmera para tirar fotos e gravar vídeos.</string>
 	<key>NSFaceIDUsageDescription</key>
-	<string>Use o Face ID para desbloquear o Horilla HR em vez de deixá-lo aberto em segundo plano.</string>
+	<string>Use o Face ID para desbloquear o Coagro RH em vez de deixá-lo aberto em segundo plano.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>O app precisa da localização para funcionar corretamente, mesmo em segundo plano.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
