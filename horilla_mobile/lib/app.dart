@@ -9,7 +9,7 @@ import 'core/auth/session.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/tokens.dart';
-import 'shared/widgets/horilla_mark.dart';
+import 'shared/widgets/coagro_mark.dart';
 import 'shared/widgets/toast.dart';
 
 /// Restores any stored session before the first frame.
@@ -98,7 +98,7 @@ class _Splash extends StatelessWidget {
       home: Scaffold(
         // Light, like the v2 sign-in it hands over to.
         backgroundColor: AppColors.surface,
-        body: Center(child: HorillaMark(size: 72)),
+        body: Center(child: CoagroMark(size: 72)),
       ),
     );
   }

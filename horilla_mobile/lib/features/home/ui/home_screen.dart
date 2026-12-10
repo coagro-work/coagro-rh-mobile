@@ -9,7 +9,7 @@ import '../../../core/theme/platform_chrome.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../l10n/l10n.dart';
 import '../../../shared/widgets/app_card.dart';
-import '../../../shared/widgets/horilla_mark.dart';
+import '../../../shared/widgets/coagro_mark.dart';
 import '../../../shared/widgets/pressable.dart';
 import '../../../shared/widgets/error_state_card.dart';
 import '../../announcements/ui/announcements_screen.dart';
@@ -210,7 +210,7 @@ class _HomeAppBar extends StatelessWidget {
       padding: PlatformChrome.appBarPaddingOf(context),
       child: Row(
         children: [
-          const HorillaMarkTile(),
+          const CoagroMarkTile(),
           const SizedBox(width: AppSpace.x12),
           Expanded(
             child: Column(

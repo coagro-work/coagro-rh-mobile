@@ -16,7 +16,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../theme/tokens.dart';
 import '../../l10n/l10n.dart';
 import '../../shared/widgets/app_button.dart';
-import '../../shared/widgets/horilla_mark.dart';
+import '../../shared/widgets/coagro_mark.dart';
 import '../../shared/widgets/pressable.dart';
 import 'session.dart';
 
@@ -198,7 +198,7 @@ class _BiometricGateState extends ConsumerState<BiometricGate>
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const HorillaMark(size: 56),
+                const CoagroMark(size: 56),
                 const SizedBox(height: AppSpace.x20),
                 Text(
                   l10n.lockSignedInAs(session.user.fullName),

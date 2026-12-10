@@ -8,7 +8,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_inset_field.dart';
-import '../../../shared/widgets/horilla_mark.dart';
+import '../../../shared/widgets/coagro_mark.dart';
 import '../../../shared/widgets/pressable.dart';
 
 /// Screen 1 of the handoff.
@@ -172,7 +172,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const SizedBox(height: AppSpace.x20),
-                  const HorillaLockup(),
+                  const CoagroLockup(),
                   const SizedBox(height: 44),
                   Text(
                     l10n.signInHeadline,

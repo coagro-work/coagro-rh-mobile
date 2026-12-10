@@ -10,32 +10,43 @@ library;
 
 import 'package:flutter/widgets.dart';
 
-/// Horilla brand palette.
+/// Coagro RH brand palette.
 ///
-/// Contrast note from the handoff, worth keeping next to the values: `brand`
-/// (#E54F38) is about 3.8:1 on white, so it is for large or graphic elements
-/// only. Small text and button fills use [brandStrong].
+/// Mirrors the web app's "Coagro Navy Theme" (horilla_theme/models.py), so the
+/// phone and the browser read as one product. Navy #071E6A is about 14:1 on
+/// white, so unlike the old Horilla red it is safe for small text as well as
+/// fills; [brand] and [brandStrong] are therefore the same colour. The green
+/// and orange of the Coagro Work mark live in [leaf] and [roof] for the rare
+/// accent that is not navy.
 abstract final class AppColors {
-  static const brand = Color(0xFFE54F38); // Cinnabar; logo, large accents
-  static const brandStrong = Color(0xFFC43D28); // fills, accent text (4.5:1+)
-  static const brandPressed = Color(0xFFA83320);
-  static const brandTint = Color(0xFFFDECE8);
-  static const brandTintBorder = Color(0xFFF6CFC7);
-  static const brandTintInk = Color(0xFF7A2415);
+  static const brand = Color(0xFF071E6A); // web primary-600; logo text, accents
+  static const brandStrong = Color(0xFF071E6A); // fills, accent text
+  static const brandPressed = Color(0xFF05174F); // web primary-800
+  static const brandTint = Color(0xFFEEF1F9); // web primary-100
+  static const brandTintBorder = Color(0xFFD5DCEF); // web primary-300
+  static const brandTintInk = Color(0xFF05174F);
 
-  static const ink = Color(0xFF1C1C1C); // primary text; dark hero surfaces
-  static const ink2 = Color(0xFF444442); // secondary body
-  static const ink3 = Color(0xFF5E5E5C); // labels, meta
-  static const ink4 = Color(0xFF9B9B99); // muted meta, mono captions
-  static const onDark2 = Color(0xFFB5B5B3); // secondary text on ink surfaces
+  /// Brand fill on ink surfaces (tab bar, punch hero), where navy on navy
+  /// would vanish. Web primary-700; white text on it is about 8:1.
+  static const brandOnDark = Color(0xFF3B4D89);
+
+  /// Coagro Work mark colours.
+  static const leaf = Color(0xFF6BBB3B);
+  static const roof = Color(0xFFF08A0A);
+
+  static const ink = Color(0xFF14204A); // primary text; dark hero surfaces
+  static const ink2 = Color(0xFF3A4566); // secondary body
+  static const ink3 = Color(0xFF5A6380); // labels, meta
+  static const ink4 = Color(0xFF9399AD); // muted meta, mono captions
+  static const onDark2 = Color(0xFFAAB6DD); // secondary text on ink surfaces
 
   static const surface = Color(0xFFFFFFFF); // cards, app bars, tab bar
-  static const bg = Color(0xFFF7F7F6); // screen background
-  static const bg2 = Color(0xFFF2F2F1); // inset fields, quiet blocks
+  static const bg = Color(0xFFF5F7FB); // screen background
+  static const bg2 = Color(0xFFEEF1F7); // inset fields, quiet blocks
 
-  static const line = Color(0xFFE4E4E2); // card borders
-  static const line2 = Color(0xFFEFEFEE); // row dividers inside cards
-  static const line3 = Color(0xFFD2D2D0); // dashed / attachment borders
+  static const line = Color(0xFFE2E7F0); // card borders
+  static const line2 = Color(0xFFEEF1F6); // row dividers inside cards
+  static const line3 = Color(0xFFCBD5E1); // dashed / attachment borders
 
   static const success = Color(0xFF1E7A54);
   static const successDot = Color(0xFF4CAF7D);
@@ -53,19 +64,19 @@ abstract final class AppColors {
   static const infoInk = Color(0xFF1F4C74);
 
   /// Read status dot on the notifications screen.
-  static const readDot = Color(0xFFDEDEDC);
+  static const readDot = Color(0xFFDCE1EC);
 
   // v2 additions.
 
   /// Card border. Lighter than [line]: v2 cards carry a soft shadow, so the
-  /// border only has to separate white from the #F7F7F6 background.
-  static const cardBorder = Color(0xFFEDEDEB);
+  /// border only has to separate white from the #F5F7FB background.
+  static const cardBorder = Color(0xFFE8ECF4);
 
   /// Approved / resolved status chip fill.
   static const successBg = Color(0xFFE4F2EA);
 
-  /// The toast's Undo action -- a light brand tone readable on ink.
-  static const toastAction = Color(0xFFFF8A73);
+  /// The toast's Undo action -- the warm Coagro roof tone, readable on ink.
+  static const toastAction = Color(0xFFF5B85C);
 
   /// Inset tiles and dividers on ink surfaces.
   static const onDarkTile = Color(0x12FFFFFF); // rgba(255,255,255,0.07)
@@ -209,21 +220,21 @@ abstract final class AppText {
 /// Values are the handoff's CSS box-shadows. Negative spread is what keeps
 /// the large blurs from reading as a grey halo.
 abstract final class AppShadows {
-  /// `0 1px 2px rgba(28,28,28,.04), 0 8px 24px -12px rgba(28,28,28,.10)`
+  /// `0 1px 2px rgba(20,32,74,.04), 0 8px 24px -12px rgba(20,32,74,.10)`
   static const card = [
-    BoxShadow(color: Color(0x0A1C1C1C), offset: Offset(0, 1), blurRadius: 2),
+    BoxShadow(color: Color(0x0A14204A), offset: Offset(0, 1), blurRadius: 2),
     BoxShadow(
-      color: Color(0x1A1C1C1C),
+      color: Color(0x1A14204A),
       offset: Offset(0, 8),
       blurRadius: 24,
       spreadRadius: -12,
     ),
   ];
 
-  /// `0 12px 24px -12px rgba(196,61,40,.7)` -- primary buttons only.
+  /// `0 12px 24px -12px rgba(7,30,106,.7)` -- primary buttons only.
   static const brandButton = [
     BoxShadow(
-      color: Color(0xB3C43D28),
+      color: Color(0xB3071E6A),
       offset: Offset(0, 12),
       blurRadius: 24,
       spreadRadius: -12,
@@ -233,7 +244,7 @@ abstract final class AppShadows {
   /// The ink punch hero.
   static const hero = [
     BoxShadow(
-      color: Color(0x8C1C1C1C),
+      color: Color(0x8C14204A),
       offset: Offset(0, 18),
       blurRadius: 40,
       spreadRadius: -18,
@@ -243,7 +254,7 @@ abstract final class AppShadows {
   /// Floating tab bar.
   static const tabBar = [
     BoxShadow(
-      color: Color(0x801C1C1C),
+      color: Color(0x8014204A),
       offset: Offset(0, 12),
       blurRadius: 30,
       spreadRadius: -12,
@@ -253,7 +264,7 @@ abstract final class AppShadows {
   /// Toast pill.
   static const toast = [
     BoxShadow(
-      color: Color(0x991C1C1C),
+      color: Color(0x9914204A),
       offset: Offset(0, 16),
       blurRadius: 36,
       spreadRadius: -14,
@@ -262,9 +273,9 @@ abstract final class AppShadows {
 
   /// Small floating controls: the back button, the logo tile.
   static const floating = [
-    BoxShadow(color: Color(0x0F1C1C1C), offset: Offset(0, 1), blurRadius: 2),
+    BoxShadow(color: Color(0x0F14204A), offset: Offset(0, 1), blurRadius: 2),
     BoxShadow(
-      color: Color(0x331C1C1C),
+      color: Color(0x3314204A),
       offset: Offset(0, 6),
       blurRadius: 16,
       spreadRadius: -8,

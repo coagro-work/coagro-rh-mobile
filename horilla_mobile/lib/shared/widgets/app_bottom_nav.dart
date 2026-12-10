@@ -112,9 +112,9 @@ class _NavButton extends StatelessWidget {
           curve: const Cubic(0.2, 0.8, 0.2, 1),
           height: 50,
           decoration: BoxDecoration(
-            // brandStrong, not the prototype's lighter brand red: the label
-            // is 12.5pt white text, which needs 4.5:1 and #E54F38 gives 3.8.
-            color: selected ? AppColors.brandStrong : Colors.transparent,
+            // brandOnDark: the bar itself is navy ink, so the brand navy
+            // would disappear; the label is white text and keeps 4.5:1+.
+            color: selected ? AppColors.brandOnDark : Colors.transparent,
             borderRadius: BorderRadius.circular(19),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 8),

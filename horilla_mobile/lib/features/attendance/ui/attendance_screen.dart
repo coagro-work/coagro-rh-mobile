@@ -457,7 +457,7 @@ class _WeekChartState extends State<_WeekChart> {
                                     ? AppColors.bg2
                                     : i == _selected
                                     ? AppColors.brandStrong
-                                    : const Color(0xFFEFD3CD),
+                                    : AppColors.brandTintBorder,
                                 borderRadius: BorderRadius.circular(8),
                               ),
                             ),

@@ -215,7 +215,7 @@ class _RingButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final label = clockedIn ? l10n.homeCheckOut : l10n.homeCheckIn;
-    final fill = clockedIn ? AppColors.surface : AppColors.brandStrong;
+    final fill = clockedIn ? AppColors.surface : AppColors.brandOnDark;
     final ink = clockedIn ? AppColors.ink : AppColors.surface;
 
     return Semantics(
@@ -230,7 +230,7 @@ class _RingButton extends StatelessWidget {
           child: CustomPaint(
             painter: _RingPainter(
               progress: progress,
-              color: clockedIn ? AppColors.brand : AppColors.successDot,
+              color: clockedIn ? AppColors.roof : AppColors.successDot,
             ),
             child: Center(
               child: AnimatedContainer(

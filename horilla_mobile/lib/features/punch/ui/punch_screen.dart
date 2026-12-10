@@ -465,10 +465,10 @@ class _StripePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     canvas.drawRect(
       Offset.zero & size,
-      Paint()..color = const Color(0xFF232323),
+      Paint()..color = const Color(0xFF0F1A3E),
     );
     final stripe = Paint()
-      ..color = const Color(0xFF2B2B2B)
+      ..color = const Color(0xFF16224C)
       ..strokeWidth = 7;
     for (var x = -size.height; x < size.width; x += 18) {
       canvas.drawLine(
@@ -555,7 +555,7 @@ class _Summary extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       decoration: BoxDecoration(
-        color: const Color(0xFF333333),
+        color: const Color(0xFF1E2B5A),
         borderRadius: BorderRadius.circular(18),
       ),
       child: Column(
