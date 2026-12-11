@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -13,10 +11,11 @@ import '../../../shared/widgets/app_card.dart';
 import '../../../shared/widgets/app_primitives.dart';
 import '../../../shared/widgets/app_top_bar.dart';
 import '../../../shared/widgets/error_state_card.dart';
-import '../../../shared/widgets/search_field.dart';
 import '../data/payroll_api.dart';
 import '../data/payroll_models.dart';
 
+/// My payslips: the months HR has released, as on the web -- the latest up
+/// top, the rest grouped by year.
 class PayslipsScreen extends StatelessWidget {
   const PayslipsScreen({super.key});
 
@@ -28,65 +27,27 @@ class PayslipsScreen extends StatelessWidget {
   );
 }
 
-class _PayslipsView extends ConsumerStatefulWidget {
+class _PayslipsView extends ConsumerWidget {
   const _PayslipsView();
 
   @override
-  ConsumerState<_PayslipsView> createState() => _PayslipsViewState();
-}
-
-class _PayslipsViewState extends ConsumerState<_PayslipsView> {
-  /// The next page is fetched this far before the end of the list, so it is
-  /// usually there by the time the end is reached.
-  static const _loadAhead = 400.0;
-
-  late final _search = TextEditingController(
-    text: ref.read(payslipSearchProvider),
-  );
-  final _scroll = ScrollController();
-  Timer? _debounce;
-
-  @override
-  void dispose() {
-    _debounce?.cancel();
-    _search.dispose();
-    _scroll.dispose();
-    super.dispose();
-  }
-
-  /// Search asks the server, so it waits for a pause in typing rather than
-  /// sending a request per keystroke.
-  void _onSearchChanged(String value) {
-    _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 350), () {
-      ref.read(payslipSearchProvider.notifier).update(value.trim());
-    });
-  }
-
-  bool _onScroll(ScrollNotification notification) {
-    if (notification.metrics.axis == Axis.vertical &&
-        notification.metrics.extentAfter < _loadAhead) {
-      ref.read(payslipsProvider.notifier).loadMore();
-    }
-    return false;
-  }
-
-  /// A short list, such as a search with a few hits, may not fill the screen,
-  /// so there is nothing to scroll and the next page would never be asked for.
-  void _fillScreen() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_scroll.hasClients) return;
-      if (_scroll.position.maxScrollExtent <= 0) {
-        ref.read(payslipsProvider.notifier).loadMore();
-      }
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final payslips = ref.watch(payslipsProvider);
-    final symbol = ref.watch(currencySymbolProvider);
-    final searching = ref.watch(payslipSearchProvider).isNotEmpty;
+    final fallbackSymbol = ref.watch(currencySymbolProvider);
+
+    final Widget body;
+    final data = payslips.value;
+    final error = payslips.error;
+    if (data != null) {
+      body = _PayslipsBody(list: data, symbol: data.currency ?? fallbackSymbol);
+    } else if (error != null) {
+      body = ErrorStateCard(
+        failure: error is ApiFailure ? error : const ApiUnknown(),
+        onRetry: () => ref.invalidate(payslipsProvider),
+      );
+    } else {
+      body = const _PayslipsSkeleton();
+    }
 
     return Scaffold(
       backgroundColor: AppColors.bg,
@@ -97,85 +58,44 @@ class _PayslipsViewState extends ConsumerState<_PayslipsView> {
             onBack: () =>
                 context.canPop() ? context.pop() : context.go('/home'),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpace.screen,
-              AppSpace.x6,
-              AppSpace.screen,
-              AppSpace.x4,
-            ),
-            child: AppSearchField(
-              controller: _search,
-              onChanged: _onSearchChanged,
-              hint: l10n.payrollSearchHint,
-            ),
-          ),
           Expanded(
             child: RefreshIndicator(
               color: AppColors.brandStrong,
               onRefresh: () async => ref.refresh(payslipsProvider.future),
-              child: NotificationListener<ScrollNotification>(
-                onNotification: _onScroll,
-                child: _body(payslips, symbol, searching),
-              ),
+              child: body,
             ),
           ),
         ],
       ),
     );
   }
-
-  Widget _body(
-    AsyncValue<PayslipList> payslips,
-    String? symbol,
-    bool searching,
-  ) {
-    final data = payslips.value;
-    if (data != null) {
-      if (data.hasMore && !data.loadingMore && !data.loadMoreFailed) {
-        _fillScreen();
-      }
-      return _PayslipsBody(
-        list: data,
-        symbol: symbol,
-        searching: searching,
-        controller: _scroll,
-        onRetryMore: () => ref.read(payslipsProvider.notifier).loadMore(),
-      );
-    }
-
-    final error = payslips.error;
-    if (error != null) {
-      return ErrorStateCard(
-        failure: error is ApiFailure ? error : const ApiUnknown(),
-        onRetry: () => ref.invalidate(payslipsProvider),
-      );
-    }
-    return _PayslipsSkeleton(controller: _scroll);
-  }
 }
 
+/// "Outubro 2026" for a whole month, the dates for any other span.
+String payslipTitle(PayslipSummary payslip) {
+  if (payslip.sameMonth) {
+    return toBeginningOfSentenceCase(
+      DateFormat('MMMM yyyy').format(payslip.endDate),
+    );
+  }
+  final dates = DateFormat.yMd();
+  return '${dates.format(payslip.startDate)} – ${dates.format(payslip.endDate)}';
+}
+
+String payslipStatusLabel(PayslipSummary payslip) =>
+    payslip.paid ? l10n.payrollStatusPaid : l10n.payrollStatusConfirmed;
+
 class _PayslipsBody extends StatelessWidget {
-  const _PayslipsBody({
-    required this.list,
-    required this.symbol,
-    required this.searching,
-    required this.controller,
-    required this.onRetryMore,
-  });
+  const _PayslipsBody({required this.list, required this.symbol});
 
   final PayslipList list;
   final String? symbol;
-  final bool searching;
-  final ScrollController controller;
-  final VoidCallback onRetryMore;
 
   @override
   Widget build(BuildContext context) {
     final payslips = list.items;
     if (payslips.isEmpty) {
       return ListView(
-        controller: controller,
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(AppSpace.screen),
         children: [
@@ -183,14 +103,9 @@ class _PayslipsBody extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                EyebrowLabel(
-                  searching ? l10n.payrollNoMatches : l10n.payrollEmptyTitle,
-                ),
+                EyebrowLabel(l10n.payrollEmptyTitle),
                 const SizedBox(height: AppSpace.x8),
-                Text(
-                  searching ? l10n.payrollNoMatchesBody : l10n.payrollEmptyBody,
-                  style: AppText.body,
-                ),
+                Text(l10n.payrollEmptyBody, style: AppText.body),
               ],
             ),
           ),
@@ -198,64 +113,43 @@ class _PayslipsBody extends StatelessWidget {
       );
     }
 
-    // While searching, the newest result is just a result, not "the latest".
-    final latest = searching ? null : payslips.first;
-    final rows = searching ? payslips : payslips.skip(1).toList();
-    final total = list.total ?? payslips.length;
+    final latest = payslips.first;
+    final years = <int, List<PayslipSummary>>{};
+    for (final payslip in payslips.skip(1)) {
+      years.putIfAbsent(payslip.endDate.year, () => []).add(payslip);
+    }
 
     return ListView(
-      controller: controller,
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(
         AppSpace.screen,
-        AppSpace.x18,
+        AppSpace.x12,
         AppSpace.screen,
         AppSpace.scrollBottom,
       ),
       children: [
-        if (latest != null) _LatestPayslipHero(payslip: latest, symbol: symbol),
-        if (rows.isNotEmpty) ...[
-          if (latest != null) const SizedBox(height: AppSpace.x20),
-          if (searching)
-            EyebrowLabel(l10n.payrollPayslipCount(total))
-          else
-            SectionHeader(title: l10n.payrollEarlierPayslips),
-          const SizedBox(height: AppSpace.x12),
-          AppCard(
-            padding: EdgeInsets.zero,
-            child: Column(
-              children: [
-                for (var i = 0; i < rows.length; i++) ...[
-                  if (i > 0) const Divider(height: 1, color: AppColors.line2),
-                  _PayslipRow(payslip: rows[i], symbol: symbol),
+        Text(l10n.payrollIntro, style: AppText.meta),
+        const SizedBox(height: AppSpace.x14),
+        _LatestPayslipHero(payslip: latest, symbol: symbol),
+        if (years.isNotEmpty) ...[
+          const SizedBox(height: AppSpace.x20),
+          SectionHeader(title: l10n.payrollEarlierPayslips),
+          for (final MapEntry(key: year, value: rows) in years.entries) ...[
+            const SizedBox(height: AppSpace.x12),
+            EyebrowLabel('$year'),
+            const SizedBox(height: AppSpace.x8),
+            AppCard(
+              padding: EdgeInsets.zero,
+              child: Column(
+                children: [
+                  for (var i = 0; i < rows.length; i++) ...[
+                    if (i > 0) const Divider(height: 1, color: AppColors.line2),
+                    _PayslipRow(payslip: rows[i], symbol: symbol),
+                  ],
                 ],
-              ],
-            ),
-          ),
-        ],
-        if (list.loadingMore) ...[
-          const SizedBox(height: AppSpace.x12),
-          const AppCard.skeleton(height: 56),
-        ] else if (list.loadMoreFailed) ...[
-          const SizedBox(height: AppSpace.x12),
-          Semantics(
-            button: true,
-            label: l10n.payrollRetryMoreSemantics,
-            excludeSemantics: true,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: onRetryMore,
-              child: SizedBox(
-                height: kMinHitTarget,
-                child: Center(
-                  child: Text(
-                    l10n.payrollLoadMoreFailed,
-                    style: AppText.meta.copyWith(color: AppColors.danger),
-                  ),
-                ),
               ),
             ),
-          ),
+          ],
         ],
       ],
     );
@@ -270,104 +164,37 @@ class _LatestPayslipHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () => context.push('/requests/payslips/${payslip.id}'),
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(AppSpace.x20),
-        decoration: BoxDecoration(
-          color: AppColors.ink,
-          borderRadius: BorderRadius.circular(AppRadii.hero),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l10n.payrollLatest(
-                DateFormat('MMMM yyyy').format(payslip.endDate).toUpperCase(),
-              ),
-              style: AppText.eyebrow.copyWith(color: AppColors.onDark2),
-            ),
-            if (payslip.employeeName != null) ...[
-              const SizedBox(height: AppSpace.x8),
+    return Semantics(
+      button: true,
+      child: GestureDetector(
+        onTap: () => context.push('/requests/payslips/${payslip.id}'),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(AppSpace.x20),
+          decoration: BoxDecoration(
+            color: AppColors.ink,
+            borderRadius: BorderRadius.circular(AppRadii.hero),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
               Text(
-                payslip.employeeName!,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppText.cardTitle.copyWith(
-                  color: AppColors.surface,
-                  fontSize: 16,
-                ),
+                l10n.payrollLatest(payslipTitle(payslip).toUpperCase()),
+                style: AppText.eyebrow.copyWith(color: AppColors.onDark2),
+              ),
+              const SizedBox(height: AppSpace.x12),
+              Text(
+                Money(payslip.netPay, symbol: symbol, cents: true).formatted,
+                style: AppText.heroNumber.copyWith(color: AppColors.surface),
+              ),
+              const SizedBox(height: AppSpace.x4),
+              Text(
+                '${l10n.payrollNetPay} · ${payslipStatusLabel(payslip)}',
+                style: AppText.meta.copyWith(color: AppColors.onDark2),
               ),
             ],
-            const SizedBox(height: AppSpace.x12),
-            Text(
-              Money(payslip.netPay, symbol: symbol).formatted,
-              style: AppText.heroNumber.copyWith(color: AppColors.surface),
-            ),
-            const SizedBox(height: AppSpace.x4),
-            Text(
-              payslip.bankLast4 == null
-                  ? l10n.payrollNetPay
-                  : l10n.payrollNetPayBank(payslip.bankLast4!),
-              style: AppText.meta.copyWith(color: AppColors.onDark2),
-            ),
-            const SizedBox(height: AppSpace.x18),
-            Row(
-              children: [
-                Expanded(
-                  child: _InsetTile(
-                    label: l10n.payrollGross,
-                    value: Money(payslip.grossPay, symbol: symbol).formatted,
-                  ),
-                ),
-                const SizedBox(width: AppSpace.x10),
-                Expanded(
-                  child: _InsetTile(
-                    label: l10n.payrollDeductions,
-                    value: Money(payslip.deduction, symbol: symbol).formatted,
-                  ),
-                ),
-              ],
-            ),
-          ],
+          ),
         ),
-      ),
-    );
-  }
-}
-
-class _InsetTile extends StatelessWidget {
-  const _InsetTile({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpace.x12),
-      decoration: BoxDecoration(
-        color: const Color(0x1AFFFFFF),
-        borderRadius: BorderRadius.circular(AppRadii.button),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label.toUpperCase(),
-            style: AppText.eyebrow.copyWith(color: AppColors.onDark2),
-          ),
-          const SizedBox(height: AppSpace.x6),
-          Text(
-            value,
-            style: AppText.mono.copyWith(
-              color: AppColors.surface,
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -381,15 +208,6 @@ class _PayslipRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final month = DateFormat('MMMM yyyy').format(payslip.endDate);
-    // With a name the row says whose it is first; without one (older servers)
-    // the month is the title, as before.
-    final name = payslip.employeeName;
-    final meta = [
-      if (name != null) month,
-      if (payslip.daysLine != null) payslip.daysLine!,
-    ].join(' · ');
-
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () => context.push('/requests/payslips/${payslip.id}'),
@@ -405,25 +223,18 @@ class _PayslipRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    name ?? month,
+                    payslipTitle(payslip),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppText.cardTitle.copyWith(fontSize: 14),
                   ),
-                  if (meta.isNotEmpty) ...[
-                    const SizedBox(height: 2),
-                    Text(
-                      meta,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppText.meta,
-                    ),
-                  ],
+                  const SizedBox(height: 2),
+                  Text(payslipStatusLabel(payslip), style: AppText.meta),
                 ],
               ),
             ),
             Text(
-              Money(payslip.netPay, symbol: symbol).formatted,
+              Money(payslip.netPay, symbol: symbol, cents: true).formatted,
               style: AppText.mono.copyWith(
                 fontSize: 13,
                 fontWeight: FontWeight.w500,
@@ -439,14 +250,11 @@ class _PayslipRow extends StatelessWidget {
 }
 
 class _PayslipsSkeleton extends StatelessWidget {
-  const _PayslipsSkeleton({required this.controller});
-
-  final ScrollController controller;
+  const _PayslipsSkeleton();
 
   @override
   Widget build(BuildContext context) {
     return ListView(
-      controller: controller,
       padding: const EdgeInsets.fromLTRB(
         AppSpace.screen,
         AppSpace.x18,
@@ -454,7 +262,7 @@ class _PayslipsSkeleton extends StatelessWidget {
         AppSpace.scrollBottom,
       ),
       children: const [
-        AppCard.skeleton(height: 180),
+        AppCard.skeleton(height: 140),
         SizedBox(height: AppSpace.x20),
         AppCard.skeleton(height: 160),
       ],

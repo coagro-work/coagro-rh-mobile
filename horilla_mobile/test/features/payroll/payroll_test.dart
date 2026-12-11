@@ -1,4 +1,4 @@
-/// Payroll: money formatting and payslip parsing.
+/// Payroll: money formatting and holerite parsing.
 ///
 /// Money is the one place in this app where a rendering mistake is
 /// immediately visible and immediately alarming, so the formatter gets the
@@ -9,6 +9,8 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horilla_mobile/features/auth/data/auth_models.dart';
 import 'package:horilla_mobile/features/payroll/data/payroll_models.dart';
+
+import 'fake_payroll_server.dart';
 
 void main() {
   group('money formatting', () {
@@ -51,6 +53,15 @@ void main() {
       expect(const Money(86420, symbol: '€').formatted, '€86,420');
     });
 
+    test('a holerite always prints cents, and R\$ is spaced off', () {
+      expect(const Money(4000, cents: true).formatted, '4,000.00');
+      expect(const Money(0, cents: true).formatted, '0.00');
+      expect(
+        const Money(3412.5, symbol: r'R$', cents: true).formatted,
+        r'R$ 3,412.50',
+      );
+    });
+
     test('an unknown currency renders the number alone, never a guess', () {
       // PayrollSettings.currency_symbol is per-install and defaults to '$'.
       // Showing a payslip in the wrong currency is worse than showing none.
@@ -90,214 +101,107 @@ void main() {
     });
   });
 
-  group('payslip parsing', () {
-    Map<String, dynamic> body({Object? payHead}) => {
-      'id': 7,
-      'start_date': '2026-08-01',
-      'end_date': '2026-08-31',
-      'net_pay': 86420.0,
-      'gross_pay': 102000.0,
-      'deduction': 15580.0,
-      'basic_pay': 60000.0,
-      'pay_head_data': ?payHead,
-    };
-
-    test('a summary parses the money fields', () {
-      final summary = PayslipSummary.fromJson(body())!;
-      expect(summary.id, 7);
-      expect(summary.netPay, 86420.0);
-      expect(summary.grossPay, 102000.0);
-    });
-
-    test('a payslip without dates is discarded rather than half-rendered', () {
-      expect(PayslipSummary.fromJson({'id': 7, 'net_pay': 100}), isNull);
-    });
-
-    test('earnings and deductions come out of pay_head_data', () {
-      final detail = PayslipDetail.fromJson(
-        body(
-          payHead: {
-            'allowances': [
-              {'title': 'House rent', 'amount': 20000},
-              {'title': 'Travel', 'amount': 5000},
-            ],
-            'deductions': [
-              {'title': 'Provident fund', 'amount': 7200},
-            ],
+  group('payslip list parsing', () {
+    test('keeps the currency and every released month, in server order', () {
+      final list = PayslipList.fromJson({
+        'currency': r'R$',
+        'results': [
+          {
+            'id': 9,
+            'start_date': '2026-10-01',
+            'end_date': '2026-10-31',
+            'status': 'paid',
+            'net_pay': 2650.0,
           },
-        ),
-      )!;
-
-      expect(detail.earnings.length, 2);
-      expect(detail.earnings.first.title, 'House rent');
-      expect(detail.deductions.length, 1);
-    });
-
-    test('the several deduction buckets are merged into one list', () {
-      // The server splits these by when they apply; the payslip shows one
-      // list, because that is what the printed payslip shows.
-      final detail = PayslipDetail.fromJson(
-        body(
-          payHead: {
-            'deductions': [
-              {'title': 'A', 'amount': 1},
-            ],
-            'basic_pay_deductions': [
-              {'title': 'B', 'amount': 2},
-            ],
-            'post_tax_deductions': [
-              {'title': 'C', 'amount': 3},
-            ],
+          {
+            'id': 8,
+            'start_date': '2026-09-01',
+            'end_date': '2026-09-15',
+            'status': 'confirmed',
+            'net_pay': 1200,
           },
-        ),
-      )!;
-
-      expect(detail.deductions.map((d) => d.title), ['A', 'B', 'C']);
+        ],
+      });
+      expect(list.currency, r'R$');
+      expect(list.items.map((p) => p.id), [9, 8]);
+      expect(list.items.first.paid, isTrue);
+      expect(list.items.first.sameMonth, isTrue);
+      expect(list.items.last.paid, isFalse);
+      expect(list.items.last.netPay, 1200);
     });
 
-    test('a missing pay_head_data yields empty lists, not a crash', () {
-      final detail = PayslipDetail.fromJson(body())!;
-      expect(detail.earnings, isEmpty);
-      expect(detail.deductions, isEmpty);
-      expect(detail.summary.netPay, 86420.0);
+    test('a row without dates or id is dropped, not shown blank', () {
+      final list = PayslipList.fromJson({
+        'results': [
+          {'id': 7, 'net_pay': 100},
+          {'start_date': '2026-10-01', 'end_date': '2026-10-31'},
+        ],
+      });
+      expect(list.items, isEmpty);
+      expect(list.currency, isNull);
     });
 
-    test('paid days, LOP and the bank mask come from the payload', () {
-      final summary = PayslipSummary.fromJson(
-        body(payHead: {'paid_days': 21, 'unpaid_days': 0})
-          ..['bank_account_check_number'] = 'HDFC00004821',
-      )!;
+    test('anything but a map reads as no payslips', () {
+      expect(PayslipList.fromJson(null).items, isEmpty);
+      expect(PayslipList.fromJson(const []).items, isEmpty);
+    });
+  });
 
-      expect(summary.daysLine, 'Paid days 21 · LOP 0');
-      expect(summary.bankLast4, '4821');
+  group('holerite parsing', () {
+    test('every block of the web holerite comes through', () {
+      final h = Holerite.fromJson(holeriteBody())!;
+      expect(h.summary.id, 298);
+      expect(h.currency, r'R$');
+      expect(h.payDate, DateTime(2026, 11, 5));
+      expect(h.company.name, 'Coagro');
+      expect(
+        h.company.addressLine,
+        'BR-158, km 12 · Ronda Alta/RS · 99670-000',
+      );
+      expect(h.employee.cpf, '123.456.789-09');
+      expect(h.employee.jobPosition, 'Analista');
+      expect(h.employee.dateJoining, DateTime(2021, 3, 15));
+      expect(h.earnings.first.code, '001');
+      expect(h.earnings.first.reference, '30 dias');
+      expect(h.deductions.map((l) => l.description), [
+        'Faltas',
+        'INSS',
+        'Imposto de Renda (IRRF)',
+        'Vale-transporte',
+      ]);
+      expect(h.bases.taxableGrossPay, 3050);
+      expect(h.bases.unpaidDays, 1);
+      expect(h.employerContributions.single.description, 'FGTS');
+      expect(h.bank.accountNumber, '45678-9');
+      expect(h.notes, hasLength(1));
     });
 
-    test('a short account number is not masked into a guess', () {
-      final summary = PayslipSummary.fromJson(
-        body()..['bank_account_check_number'] = '12',
-      )!;
-      expect(summary.bankLast4, isNull);
-      expect(summary.daysLine, isNull);
+    test('the columns close on the net that was paid', () {
+      final h = Holerite.fromJson(holeriteBody())!;
+      final earned = h.earnings.fold<double>(0, (t, l) => t + l.amount);
+      final taken = h.deductions.fold<double>(0, (t, l) => t + l.amount);
+      expect(earned, h.totalEarnings);
+      expect(taken, h.totalDeductions);
+      expect(h.totalEarnings - h.totalDeductions, h.netPay);
     });
 
-    test('the employee comes from the payload: name, badge and department', () {
-      final summary = PayslipSummary.fromJson(
-        body()
-          ..['employee_first_name'] = 'Priya'
-          ..['employee_last_name'] = 'Raman'
-          ..['badge_id'] = 'PEP001'
-          ..['department_name'] = 'Finance',
-      )!;
-
-      expect(summary.employeeName, 'Priya Raman');
-      expect(summary.badgeId, 'PEP001');
-      expect(summary.department, 'Finance');
+    test('missing blocks read as empty, not as a crash', () {
+      final h = Holerite.fromJson({
+        'id': 1,
+        'start_date': '2026-10-01',
+        'end_date': '2026-10-31',
+        'net_pay': 0,
+      })!;
+      expect(h.earnings, isEmpty);
+      expect(h.employee.name, isEmpty);
+      expect(h.company.addressLine, isEmpty);
+      expect(h.bank.bankName, isEmpty);
+      expect(h.payDate, isNull);
     });
 
-    test('a name with only one part is still a name', () {
-      final summary = PayslipSummary.fromJson(
-        body()
-          ..['employee_first_name'] = 'Priya'
-          ..['employee_last_name'] = '',
-      )!;
-      expect(summary.employeeName, 'Priya');
-    });
-
-    test('no employee in the payload leaves the fields empty', () {
-      final summary = PayslipSummary.fromJson(
-        body()
-          ..['employee_first_name'] = ' '
-          ..['badge_id'] = null,
-      )!;
-
-      expect(summary.employeeName, isNull);
-      expect(summary.badgeId, isNull);
-      expect(summary.department, isNull);
-    });
-
-    test('tax and net deduction buckets are part of the one list', () {
-      final detail = PayslipDetail.fromJson(
-        body(
-          payHead: {
-            'tax_deductions': [
-              {'title': 'Federal tax', 'amount': 9260},
-            ],
-            'net_deductions': [
-              {'title': 'Loan', 'amount': 1000},
-            ],
-          },
-        ),
-      )!;
-
-      expect(detail.deductions.map((d) => d.title), ['Federal tax', 'Loan']);
-    });
-
-    test('basic pay, loss of pay and the pay workings come from the payload', () {
-      final detail = PayslipDetail.fromJson(
-        body(
-          payHead: {
-            'contract_wage': 70000.0,
-            'loss_of_pay': 3333.33,
-            'taxable_gross_pay': 19291.67,
-            'partial_pay_days': 2,
-            'custom_leave_deduction': 150.0,
-            'lop_reflected_in_basic': true,
-          },
-        ),
-      )!;
-
-      expect(detail.basicPay, 60000.0, reason: 'the payslip field wins');
-      expect(detail.contractWage, 70000.0, reason: 'falls back to pay_head_data');
-      expect(detail.lossOfPay, 3333.33);
-      expect(detail.taxableGrossPay, 19291.67);
-      expect(detail.partialPayDays, 2);
-      expect(detail.leaveDeduction, 150.0);
-      expect(detail.lossInBasic, isTrue);
-    });
-
-    test('taxable gross pay may arrive wrapped in a map', () {
-      final detail = PayslipDetail.fromJson(
-        body(
-          payHead: {
-            'taxable_gross_pay': {'taxable_gross_pay': 35848.5},
-          },
-        ),
-      )!;
-      expect(detail.taxableGrossPay, 35848.5);
-    });
-
-    test('an hourly contract is told apart by its regular hours label', () {
-      bool hourly(Object? label) => PayslipDetail.fromJson(
-        body(payHead: {'regular_hours_label': label}),
-      )!.hourly;
-
-      expect(hourly('160h 0m'), isTrue);
-      expect(hourly(null), isFalse);
-      expect(hourly(' '), isFalse);
-    });
-
-    test('loss of pay the server did not send stays unknown, not zero', () {
-      final detail = PayslipDetail.fromJson(body(payHead: {'paid_days': 20}))!;
-      expect(detail.lossOfPay, isNull);
-      expect(detail.lossInBasic, isFalse);
-    });
-
-    test('a malformed component is skipped, not rendered blank', () {
-      final detail = PayslipDetail.fromJson(
-        body(
-          payHead: {
-            'allowances': [
-              {'title': 'Good', 'amount': 100},
-              {'amount': 50},
-              {'title': 'No amount'},
-              'nonsense',
-            ],
-          },
-        ),
-      )!;
-
-      expect(detail.earnings.length, 1);
-      expect(detail.earnings.single.title, 'Good');
+    test('a body that is not a payslip is rejected', () {
+      expect(Holerite.fromJson({'detail': 'Not found.'}), isNull);
+      expect(Holerite.fromJson(null), isNull);
     });
   });
 }

@@ -1218,41 +1218,10 @@
   "@leaveForecastForecasted": {
     "description": "A booked leave approved ahead of its cycle."
   },
-  "payrollPaidDaysValue": "Paid days {days}",
-  "@payrollPaidDaysValue": {
-    "description": "Payslip list meta, e.g. \"Paid days 21\"",
-    "placeholders": {
-      "days": {
-        "type": "String"
-      }
-    }
-  },
-  "payrollLopValue": "LOP {days}",
-  "@payrollLopValue": {
-    "description": "Days of loss of pay, e.g. \"LOP 0\"",
-    "placeholders": {
-      "days": {
-        "type": "String"
-      }
-    }
-  },
-  "payrollTitle": "Payroll",
-  "payrollSearchHint": "Search by name or badge ID",
-  "payrollNoMatches": "No matches",
+  "payrollTitle": "My payslips",
   "payrollEmptyTitle": "No payslips yet",
-  "payrollNoMatchesBody": "No payslips matched that search. Check the spelling, or try a first or last name on its own.",
-  "payrollEmptyBody": "Payslips appear here once payroll has been run for you.",
-  "payrollPayslipCount": "{count, plural, =1{1 payslip} other{{count} payslips}}",
-  "@payrollPayslipCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
+  "payrollEmptyBody": "Your payslips appear here once HR confirms the month's payroll.",
   "payrollEarlierPayslips": "Earlier payslips",
-  "payrollRetryMoreSemantics": "Try loading more payslips again",
-  "payrollLoadMoreFailed": "Could not load more. Tap to try again.",
   "payrollLatest": "LATEST · {month}",
   "@payrollLatest": {
     "description": "Eyebrow on the latest payslip; month is already upper-cased, e.g. \"DECEMBER 2026\"",
@@ -1263,52 +1232,66 @@
     }
   },
   "payrollNetPay": "Net pay",
-  "payrollNetPayBank": "Net pay · ••{last4}",
-  "@payrollNetPayBank": {
-    "description": "last4 = last four digits of the bank account",
-    "placeholders": {
-      "last4": {
-        "type": "String"
-      }
-    }
-  },
-  "payrollGross": "Gross",
   "payrollDeductions": "Deductions",
   "payrollPayslip": "Payslip",
   "payrollHourlyRate": "Hourly rate",
-  "payrollActualBasicPay": "Actual basic pay",
   "payrollPaidDays": "Paid days",
-  "payrollLopDays": "LOP days",
-  "payrollPartiallyPaidDays": "Partially paid days",
-  "payrollUpdatedBasicPay": "Updated basic pay",
-  "payrollTaxableGrossPay": "Taxable gross pay",
-  "payrollBasicPay": "Basic pay",
-  "payrollLossOfPay": "Loss of pay",
-  "payrollLeavePaymentReduction": "Leave payment reduction",
-  "payrollPartiallyPaidLeave": "Partially paid leave",
-  "payrollBankAccount": "Bank account ••{last4}",
-  "@payrollBankAccount": {
-    "description": "last4 = last four digits of the bank account",
+  "payrollLopDays": "Absence days",
+  "payrollEarnings": "Earnings",
+  "payrollGrossPay": "Gross pay",
+  "payrollTotalDeductions": "Total deductions",
+  "payrollDepartment": "Department",
+  "payrollPeriod": "Period",
+  "payrollIntro": "Your payslips, month by month, as soon as HR confirms the payroll.",
+  "payrollStatement": "Pay statement",
+  "@payrollStatement": {
+    "description": "Holerite header: the document's name"
+  },
+  "payrollReferenceMonth": "Reference month",
+  "@payrollReferenceMonth": {
+    "description": "Holerite header: the month the pay refers to"
+  },
+  "payrollEmployeeNo": "Employee No.",
+  "payrollName": "Name",
+  "payrollCpf": "CPF",
+  "@payrollCpf": {
+    "description": "Brazilian taxpayer ID; not translated"
+  },
+  "payrollJobPosition": "Job position",
+  "payrollAdmissionDate": "Admission date",
+  "payrollPayDate": "Pay date",
+  "payrollStatus": "Status",
+  "payrollStatusPaid": "Paid",
+  "payrollStatusConfirmed": "Confirmed",
+  "payrollCode": "Code {code}",
+  "@payrollCode": {
+    "description": "Payroll component code, shown before its description",
     "placeholders": {
-      "last4": {
+      "code": {
         "type": "String"
       }
     }
   },
-  "payrollCalculatedOnUpdatedBasic": "The payslip is calculated on the updated basic pay.",
-  "payrollEarnings": "Earnings",
-  "payrollGrossPay": "Gross pay",
-  "payrollTotalDeductions": "Total deductions",
-  "payrollPaidDaysFootnote": "Paid days are derived from your hour account. If something looks wrong, raise it with payroll through the helpdesk rather than here.",
-  "payrollSalaryAdjustments": "Salary adjustments",
-  "payrollDescription": "Description",
-  "payrollDays": "Days",
-  "payrollAmount": "Amount",
-  "payrollLossOfPayLop": "Loss of pay (LOP)",
-  "payrollDeductedFromBasic": "Deducted from basic pay",
-  "payrollBadgeId": "Badge ID",
-  "payrollDepartment": "Department",
-  "payrollPeriod": "Period",
+  "payrollTotalEarnings": "Total earnings",
+  "payrollContractSalary": "Contract salary",
+  "payrollIncomeTaxBase": "Income tax base",
+  "payrollCalculationBases": "Calculation bases",
+  "payrollEmployerContributions": "Employer contributions",
+  "payrollEmployerContributionsNote": "Paid by the company on top of your salary. They are not taken off your pay.",
+  "payrollPaymentAccount": "Payment account",
+  "payrollBank": "Bank",
+  "payrollBranch": "Branch",
+  "payrollAccount": "Account",
+  "payrollIssuedAt": "Issued electronically on {date}.",
+  "@payrollIssuedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "payrollDownloadPdf": "Download PDF",
+  "payrollPdfFailed": "Couldn't open the PDF. Try again.",
   "employeeDepartment": "Department",
   "employeeJobPosition": "Job position",
   "employeeReportsTo": "Reports to",

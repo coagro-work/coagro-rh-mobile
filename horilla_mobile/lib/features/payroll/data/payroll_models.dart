@@ -1,42 +1,46 @@
-/// Payroll models.
+/// Payroll models: the holerite, as the web's My Payslip page lays it out.
+///
+/// The server sends the holerite already worked out (payroll/methods/
+/// holerite.py on the web side): every line with its code, description and
+/// reference, the totals, the net that was actually paid, the bases, the
+/// employer's own contributions and the bank account. Nothing here calculates
+/// pay; the app shows what the web shows.
 library;
 
 import 'package:intl/intl.dart';
 
-import '../../../l10n/l10n.dart';
-
 /// How money is rendered.
 ///
-/// The symbol is *not* hardcoded. `PayrollSettings.currency_symbol` defaults
-/// to `$` server-side and is configured per install, so assuming any
-/// particular currency would be wrong for most of them -- and a payslip
-/// showing the wrong currency is worse than one showing none.
-///
-/// The payslip endpoints do not currently return it (only the PDF view's
-/// context does), so until the API carries it this falls back to rendering
-/// the number alone rather than guessing.
+/// The symbol comes from the server (`PayrollSettings.currency_symbol`, per
+/// install), never assumed.
 class Money {
-  const Money(this.amount, {this.symbol});
+  const Money(this.amount, {this.symbol, this.cents = false});
 
   final double amount;
   final String? symbol;
 
+  /// Always two decimals, as a holerite prints them: 1.234,00 rather than
+  /// 1.234. Off, decimals show only when they carry information.
+  final bool cents;
+
   String get formatted {
-    final value = _grouped(amount);
-    return symbol == null || symbol!.isEmpty ? value : '$symbol$value';
+    final value = _grouped(amount, cents);
+    if (symbol == null || symbol!.isEmpty) return value;
+    // "R$ 1.234,56", as the web writes it; a one-character symbol such as $
+    // sits against the number.
+    return symbol!.length > 1 ? '$symbol $value' : '$symbol$value';
   }
 
-  /// Thousands separators, two decimals only when they carry information.
+  /// Thousands separators in the app language: 1,234.50 in English,
+  /// 1.234,50 in pt-BR.
   ///
   /// Rounds to whole cents first; splitting the float and rounding its
   /// fraction would turn 2999.9999 into "2,999.100".
-  static String _grouped(double value) {
-    final cents = (value.abs() * 100).round();
-    final whole = cents ~/ 100;
-    final fraction = cents % 100;
+  static String _grouped(double value, bool cents) {
+    final total = (value.abs() * 100).round();
+    final whole = total ~/ 100;
+    final fraction = total % 100;
 
-    // Separators follow the app language: 1,234.50 in English, 1.234,50 in
-    // pt-BR.
     final symbols = NumberFormat().symbols;
     final digits = whole.toString();
     final buffer = StringBuffer();
@@ -47,206 +51,296 @@ class Money {
       buffer.write(digits[i]);
     }
 
-    final text = fraction > 0
+    final text = fraction > 0 || cents
         ? '$buffer${symbols.DECIMAL_SEP}${fraction.toString().padLeft(2, '0')}'
         : buffer.toString();
-    return cents > 0 && value < 0 ? '-$text' : text;
+    return total > 0 && value < 0 ? '-$text' : text;
   }
 }
 
-/// One line of the earnings or deductions breakdown.
-class PayComponent {
-  const PayComponent({required this.title, required this.amount, this.note});
-
-  final String title;
-  final double amount;
-
-  /// A short explanation shown under the title, when the line needs one.
-  final String? note;
-
-  static PayComponent? fromJson(Object? value) {
-    if (value is! Map) return null;
-    final title = value['title'] ?? value['name'];
-    final amount = _toDouble(value['amount']);
-    if (title is! String || title.isEmpty || amount == null) return null;
-    return PayComponent(title: title, amount: amount);
-  }
-}
-
+/// One month in the list: enough to find it and see what was paid.
 class PayslipSummary {
   const PayslipSummary({
     required this.id,
     required this.startDate,
     required this.endDate,
     required this.netPay,
-    required this.grossPay,
-    required this.deduction,
     this.status,
-    this.paidDays,
-    this.unpaidDays,
-    this.bankLast4,
-    this.employeeName,
-    this.badgeId,
-    this.department,
   });
 
   final int id;
   final DateTime startDate;
   final DateTime endDate;
   final double netPay;
-  final double grossPay;
-  final double deduction;
+
+  /// `confirmed` or `paid`: the only payslips an employee is shown.
   final String? status;
 
-  /// Whose payslip this is. Payroll staff see everyone's, so a row without a
-  /// name cannot be told apart from the next one. Null when the server does
-  /// not say.
-  final String? employeeName;
-  final String? badgeId;
-  final String? department;
+  bool get paid => status == 'paid';
 
-  /// From `pay_head_data`. Absent when the server did not compute them.
-  final double? paidDays;
-  final double? unpaidDays;
-
-  /// Last four digits only. The API sends the whole account number; the rest
-  /// is dropped here so a payslip never holds it.
-  final String? bankLast4;
+  /// A payslip for a whole month is named by that month; one for another
+  /// span (a part month, a fortnight) by its dates.
+  bool get sameMonth =>
+      startDate.year == endDate.year && startDate.month == endDate.month;
 
   static PayslipSummary? fromJson(Object? value) {
-    if (value is! Map<String, dynamic>) return null;
-    final start = value['start_date'];
-    final end = value['end_date'];
-    final startDate = start is String ? DateTime.tryParse(start) : null;
-    final endDate = end is String ? DateTime.tryParse(end) : null;
-    if (startDate == null || endDate == null) return null;
-
-    final head = value['pay_head_data'];
-    final data = head is Map ? head : const {};
-
+    if (value is! Map) return null;
+    final startDate = _toDate(value['start_date']);
+    final endDate = _toDate(value['end_date']);
+    final id = value['id'];
+    if (startDate == null || endDate == null || id is! int) return null;
     return PayslipSummary(
-      id: value['id'] is int ? value['id'] as int : 0,
+      id: id,
       startDate: startDate,
       endDate: endDate,
       netPay: _toDouble(value['net_pay']) ?? 0,
-      grossPay: _toDouble(value['gross_pay']) ?? 0,
-      deduction: _toDouble(value['deduction']) ?? 0,
-      status: value['status'] is String ? value['status'] as String : null,
-      paidDays: _toDouble(data['paid_days']),
-      unpaidDays: _toDouble(data['unpaid_days']),
-      bankLast4: _last4(value['bank_account_check_number']),
-      employeeName: _fullName(
-        value['employee_first_name'],
-        value['employee_last_name'],
-      ),
-      badgeId: _text(value['badge_id']),
-      department: _text(value['department_name']),
+      status: _text(value['status']),
     );
-  }
-
-  /// "Paid days 21 · LOP 0", or null when the server sent neither number.
-  String? get daysLine {
-    if (paidDays == null && unpaidDays == null) return null;
-    final parts = <String>[
-      if (paidDays != null) l10n.payrollPaidDaysValue(formatDays(paidDays!)),
-      if (unpaidDays != null) l10n.payrollLopValue(formatDays(unpaidDays!)),
-    ];
-    return parts.join(' · ');
   }
 }
 
-/// A payslip with its component breakdown, from `pay_head_data`.
-class PayslipDetail {
-  const PayslipDetail({
+/// The employee's released payslips, newest first, and the currency they are in.
+class PayslipList {
+  const PayslipList({required this.items, this.currency});
+
+  final List<PayslipSummary> items;
+  final String? currency;
+
+  static PayslipList fromJson(Object? value) {
+    if (value is! Map) return const PayslipList(items: []);
+    final raw = value['results'];
+    final items = raw is List
+        ? raw.map(PayslipSummary.fromJson).whereType<PayslipSummary>().toList()
+        : <PayslipSummary>[];
+    return PayslipList(items: items, currency: _text(value['currency']));
+  }
+}
+
+/// One row of the holerite table.
+class HoleriteLine {
+  const HoleriteLine({
+    required this.description,
+    required this.amount,
+    this.code = '',
+    this.reference = '',
+  });
+
+  final String code;
+  final String description;
+
+  /// What the amount was worked out on: "30 dias", "12%", "10:00".
+  final String reference;
+  final double amount;
+
+  static HoleriteLine? fromJson(Object? value) {
+    if (value is! Map) return null;
+    final description = _text(value['description']);
+    final amount = _toDouble(value['amount']);
+    if (description == null || amount == null) return null;
+    return HoleriteLine(
+      code: _text(value['code']) ?? '',
+      description: description,
+      reference: _text(value['reference']) ?? '',
+      amount: amount,
+    );
+  }
+}
+
+class HoleriteCompany {
+  const HoleriteCompany({
+    this.name = '',
+    this.address = '',
+    this.city = '',
+    this.state = '',
+    this.zip = '',
+    this.logoUrl,
+  });
+
+  final String name;
+  final String address;
+  final String city;
+  final String state;
+  final String zip;
+  final String? logoUrl;
+
+  /// "Rua X, 100 · Cidade/UF · CEP", as the web's header line.
+  String get addressLine {
+    final place = [city, state].where((p) => p.isNotEmpty).join('/');
+    return [address, place, zip].where((p) => p.isNotEmpty).join(' · ');
+  }
+
+  static HoleriteCompany fromJson(Object? value) {
+    if (value is! Map) return const HoleriteCompany();
+    return HoleriteCompany(
+      name: _text(value['name']) ?? '',
+      address: _text(value['address']) ?? '',
+      city: _text(value['city']) ?? '',
+      state: _text(value['state']) ?? '',
+      zip: _text(value['zip']) ?? '',
+      logoUrl: _text(value['logo_url']),
+    );
+  }
+}
+
+class HoleriteEmployee {
+  const HoleriteEmployee({
+    this.badgeId = '',
+    this.name = '',
+    this.cpf = '',
+    this.jobPosition = '',
+    this.department = '',
+    this.dateJoining,
+  });
+
+  final String badgeId;
+  final String name;
+  final String cpf;
+  final String jobPosition;
+  final String department;
+  final DateTime? dateJoining;
+
+  static HoleriteEmployee fromJson(Object? value) {
+    if (value is! Map) return const HoleriteEmployee();
+    return HoleriteEmployee(
+      badgeId: _text(value['badge_id']) ?? '',
+      name: _text(value['name']) ?? '',
+      cpf: _text(value['cpf']) ?? '',
+      jobPosition: _text(value['job_position']) ?? '',
+      department: _text(value['department']) ?? '',
+      dateJoining: _toDate(value['date_joining']),
+    );
+  }
+}
+
+/// The figures the month was calculated on.
+class HoleriteBases {
+  const HoleriteBases({
+    this.contractWage = 0,
+    this.hourly = false,
+    this.grossPay = 0,
+    this.taxableGrossPay = 0,
+    this.paidDays = 0,
+    this.unpaidDays = 0,
+  });
+
+  /// The contract salary, or the rate per hour when [hourly].
+  final double contractWage;
+  final bool hourly;
+  final double grossPay;
+
+  /// The income tax base (base de cálculo do IRRF).
+  final double taxableGrossPay;
+  final double paidDays;
+  final double unpaidDays;
+
+  static HoleriteBases fromJson(Object? value) {
+    if (value is! Map) return const HoleriteBases();
+    return HoleriteBases(
+      contractWage: _toDouble(value['contract_wage']) ?? 0,
+      hourly: value['hourly'] == true,
+      grossPay: _toDouble(value['gross_pay']) ?? 0,
+      taxableGrossPay: _toDouble(value['taxable_gross_pay']) ?? 0,
+      paidDays: _toDouble(value['paid_days']) ?? 0,
+      unpaidDays: _toDouble(value['unpaid_days']) ?? 0,
+    );
+  }
+}
+
+class HoleriteBank {
+  const HoleriteBank({
+    this.bankName = '',
+    this.branch = '',
+    this.accountNumber = '',
+  });
+
+  final String bankName;
+  final String branch;
+  final String accountNumber;
+
+  static HoleriteBank fromJson(Object? value) {
+    if (value is! Map) return const HoleriteBank();
+    return HoleriteBank(
+      bankName: _text(value['bank_name']) ?? '',
+      branch: _text(value['branch']) ?? '',
+      accountNumber: _text(value['account_number']) ?? '',
+    );
+  }
+}
+
+/// One payslip, laid out as a holerite: the same content as the web's.
+class Holerite {
+  const Holerite({
     required this.summary,
     required this.earnings,
     required this.deductions,
-    this.basicPay,
-    this.contractWage,
-    this.lossOfPay,
-    this.taxableGrossPay,
-    this.partialPayDays,
-    this.leaveDeduction,
-    this.hourly = false,
-    this.lossInBasic = false,
+    required this.totalEarnings,
+    required this.totalDeductions,
+    this.currency,
+    this.payDate,
+    this.company = const HoleriteCompany(),
+    this.employee = const HoleriteEmployee(),
+    this.bases = const HoleriteBases(),
+    this.employerContributions = const [],
+    this.bank = const HoleriteBank(),
+    this.notes = const [],
   });
 
   final PayslipSummary summary;
+  final String? currency;
+  final DateTime? payDate;
+  final HoleriteCompany company;
+  final HoleriteEmployee employee;
+  final List<HoleriteLine> earnings;
+  final List<HoleriteLine> deductions;
+  final double totalEarnings;
+  final double totalDeductions;
+  final HoleriteBases bases;
 
-  /// Allowances only. Basic pay is not in this list; it comes as [basicPay].
-  final List<PayComponent> earnings;
-  final List<PayComponent> deductions;
+  /// What the company pays on top of the salary (FGTS and the like). Not
+  /// taken off the employee's pay.
+  final List<HoleriteLine> employerContributions;
+  final HoleriteBank bank;
 
-  /// The basic pay the payslip was calculated on, after loss of pay.
-  final double? basicPay;
+  /// Already in the user's language, from the server.
+  final List<String> notes;
 
-  /// The contract wage before loss of pay. For an [hourly] contract this is
-  /// the rate per hour, not a basic pay.
-  final double? contractWage;
-  final double? lossOfPay;
-  final double? taxableGrossPay;
-  final double? partialPayDays;
+  /// The net that was paid. Earnings minus deductions always add up to it.
+  double get netPay => summary.netPay;
 
-  /// Pay cut for days on a partially paid leave type.
-  final double? leaveDeduction;
-  final bool hourly;
-
-  /// Loss of pay is already taken off [basicPay], so the total deductions do
-  /// not include it again.
-  final bool lossInBasic;
-
-  static PayslipDetail? fromJson(Object? value) {
-    if (value is! Map<String, dynamic>) return null;
+  static Holerite? fromJson(Object? value) {
+    if (value is! Map) return null;
     final summary = PayslipSummary.fromJson(value);
     if (summary == null) return null;
-
-    final head = value['pay_head_data'];
-    final data = head is Map<String, dynamic> ? head : const {};
-
-    return PayslipDetail(
+    final notes = value['notes'];
+    return Holerite(
       summary: summary,
-      earnings: _components(data['allowances']),
-      deductions: [
-        ..._components(data['deductions']),
-        ..._components(data['basic_pay_deductions']),
-        ..._components(data['gross_pay_deductions']),
-        ..._components(data['pretax_deductions']),
-        ..._components(data['post_tax_deductions']),
-        ..._components(data['tax_deductions']),
-        ..._components(data['net_deductions']),
-      ],
-      basicPay: _toDouble(value['basic_pay']) ?? _toDouble(data['basic_pay']),
-      contractWage:
-          _toDouble(value['contract_wage']) ?? _toDouble(data['contract_wage']),
-      lossOfPay: _toDouble(data['loss_of_pay']),
-      taxableGrossPay: _toDouble(
-        data['taxable_gross_pay'] is Map
-            ? (data['taxable_gross_pay'] as Map)['taxable_gross_pay']
-            : data['taxable_gross_pay'],
-      ),
-      partialPayDays: _toDouble(data['partial_pay_days']),
-      leaveDeduction: _toDouble(data['custom_leave_deduction']),
-      hourly: _text(data['regular_hours_label']) != null,
-      lossInBasic: data['lop_reflected_in_basic'] == true,
+      currency: _text(value['currency']),
+      payDate: _toDate(value['pay_date']),
+      company: HoleriteCompany.fromJson(value['company']),
+      employee: HoleriteEmployee.fromJson(value['employee']),
+      earnings: _lines(value['earnings']),
+      deductions: _lines(value['deductions']),
+      totalEarnings: _toDouble(value['total_earnings']) ?? 0,
+      totalDeductions: _toDouble(value['total_deductions']) ?? 0,
+      bases: HoleriteBases.fromJson(value['bases']),
+      employerContributions: _lines(value['employer_contributions']),
+      bank: HoleriteBank.fromJson(value['bank']),
+      notes: notes is List
+          ? notes.map(_text).whereType<String>().toList()
+          : const [],
     );
   }
 
-  static List<PayComponent> _components(Object? value) {
+  static List<HoleriteLine> _lines(Object? value) {
     if (value is! List) return const [];
-    return value.map(PayComponent.fromJson).whereType<PayComponent>().toList();
+    return value.map(HoleriteLine.fromJson).whereType<HoleriteLine>().toList();
   }
 }
 
-/// One page of the payslip list, and whether the server has more after it.
-class PayslipPage {
-  const PayslipPage({required this.items, required this.hasMore, this.total});
-
-  final List<PayslipSummary> items;
-  final bool hasMore;
-
-  /// How many payslips match in all, when the server says.
-  final int? total;
-}
+/// "21" for whole days, "10,5" for a half day (in the app language).
+String formatDays(double value) => value == value.roundToDouble()
+    ? value.round().toString()
+    : NumberFormat.decimalPattern().format(value);
 
 String? _text(Object? value) {
   if (value is! String) return null;
@@ -254,22 +348,8 @@ String? _text(Object? value) {
   return text.isEmpty ? null : text;
 }
 
-String? _fullName(Object? first, Object? last) {
-  final name = [_text(first), _text(last)].whereType<String>().join(' ');
-  return name.isEmpty ? null : name;
-}
-
-/// Last four digits of an account number. Anything shorter is not a mask.
-String? _last4(Object? value) {
-  if (value is! String) return null;
-  final digits = value.replaceAll(RegExp(r'\D'), '');
-  if (digits.length < 4) return null;
-  return digits.substring(digits.length - 4);
-}
-
-/// "21" for whole days, "10.5" for a half day.
-String formatDays(double value) =>
-    value == value.roundToDouble() ? value.round().toString() : '$value';
+DateTime? _toDate(Object? value) =>
+    value is String ? DateTime.tryParse(value) : null;
 
 double? _toDouble(Object? value) => switch (value) {
   final double d => d,

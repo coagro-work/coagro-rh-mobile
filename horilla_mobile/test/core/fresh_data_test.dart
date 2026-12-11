@@ -80,8 +80,7 @@ class _FakePayslips extends PayslipsController {
   final Future<List<PayslipSummary>> Function() load;
 
   @override
-  Future<PayslipList> build() async =>
-      PayslipList(items: await load(), hasMore: false);
+  Future<PayslipList> build() async => PayslipList(items: await load());
 }
 
 PayslipSummary payslip() => PayslipSummary(
@@ -89,8 +88,7 @@ PayslipSummary payslip() => PayslipSummary(
   startDate: DateTime(2026, 12, 1),
   endDate: DateTime(2026, 12, 5),
   netPay: 3663,
-  grossPay: 4122,
-  deduction: 459,
+  status: 'confirmed',
 );
 
 void main() {
@@ -161,7 +159,12 @@ void main() {
       await container.read(payslipsProvider.future);
       generated = true;
 
-      await open(tester, container, '/requests/payslips', const PayslipsScreen());
+      await open(
+        tester,
+        container,
+        '/requests/payslips',
+        const PayslipsScreen(),
+      );
 
       expect(find.text('NO PAYSLIPS YET'), findsNothing);
       expect(loads, 2);
@@ -177,7 +180,12 @@ void main() {
       );
       addTearDown(container.dispose);
 
-      await open(tester, container, '/requests/payslips', const PayslipsScreen());
+      await open(
+        tester,
+        container,
+        '/requests/payslips',
+        const PayslipsScreen(),
+      );
 
       expect(find.text('NO PAYSLIPS YET'), findsOneWidget);
     });

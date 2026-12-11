@@ -85,7 +85,7 @@ Requirements: [Flutter](https://docs.flutter.dev/get-started/install) 3.47 or la
 
 ```bash
 git clone https://github.com/horilla/horilla-hr-mobile.git
-cd horilla-hr-mobile/horilla_mobile
+cd coagro-rh-mobile/horilla_mobile
 flutter pub get
 flutter run
 ```

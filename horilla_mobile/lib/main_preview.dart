@@ -170,14 +170,9 @@ final _samplePayslips = [
     PayslipSummary(
       id: i + 1,
       startDate: DateTime(2026, 8 - i, 1),
-      endDate: DateTime(2026, 8 - i, 28),
-      netPay: 86420.0 - i * 1500,
-      grossPay: 102000.0 - i * 1500,
-      deduction: 15580.0,
-      status: 'paid',
-      employeeName: 'Priya Raman',
-      badgeId: 'PEP0012',
-      department: 'Finance',
+      endDate: DateTime(2026, 9 - i, 0),
+      netPay: 3412.5,
+      status: i == 0 ? 'confirmed' : 'paid',
     ),
 ];
 
@@ -185,7 +180,7 @@ final _samplePayslips = [
 class _PreviewPayslips extends PayslipsController {
   @override
   Future<PayslipList> build() async =>
-      PayslipList(items: _samplePayslips, hasMore: false);
+      PayslipList(items: _samplePayslips, currency: r'R$');
 }
 
 final _sampleRequests = RequestInbox(
@@ -317,24 +312,72 @@ final List<Override> previewOverrides = [
   ),
   payslipsProvider.overrideWith(_PreviewPayslips.new),
   payslipProvider.overrideWith(
-    (ref, id) async => PayslipDetail(
+    (ref, id) async => Holerite(
       summary: _samplePayslips.firstWhere(
         (p) => p.id == id,
         orElse: () => _samplePayslips.first,
       ),
+      currency: r'R$',
+      payDate: DateTime(2026, 9, 5),
+      company: const HoleriteCompany(
+        name: 'Coagro',
+        address: 'Rodovia BR-158, km 12',
+        city: 'Ronda Alta',
+        state: 'RS',
+      ),
+      employee: HoleriteEmployee(
+        badgeId: '0012',
+        name: 'Priya Raman',
+        cpf: '123.456.789-09',
+        jobPosition: 'Analista financeira',
+        department: 'Financeiro',
+        dateJoining: DateTime(2021, 3, 15),
+      ),
       earnings: const [
-        PayComponent(title: 'House rent allowance', amount: 24000),
-        PayComponent(title: 'Travel allowance', amount: 18000),
+        HoleriteLine(
+          code: '001',
+          description: 'Salário-base',
+          reference: '30 dias',
+          amount: 4000,
+        ),
+        HoleriteLine(
+          code: '150',
+          description: 'Horas extras 50%',
+          reference: '6:00',
+          amount: 163.64,
+        ),
       ],
       deductions: const [
-        PayComponent(title: 'Provident fund', amount: 7200),
-        PayComponent(title: 'Professional tax', amount: 200),
-        PayComponent(title: 'Income tax', amount: 8180),
+        HoleriteLine(
+          code: '901',
+          description: 'INSS',
+          reference: '9%',
+          amount: 374.73,
+        ),
+        HoleriteLine(description: 'Imposto de Renda (IRRF)', amount: 136.41),
+        HoleriteLine(
+          code: '930',
+          description: 'Vale-transporte',
+          reference: '6%',
+          amount: 240,
+        ),
       ],
-      basicPay: 60000,
-      contractWage: 60000,
-      lossOfPay: 0,
-      taxableGrossPay: 102000,
+      totalEarnings: 4163.64,
+      totalDeductions: 751.14,
+      bases: const HoleriteBases(
+        contractWage: 4000,
+        grossPay: 4163.64,
+        taxableGrossPay: 3788.91,
+        paidDays: 30,
+      ),
+      employerContributions: const [
+        HoleriteLine(description: 'FGTS', amount: 333.09),
+      ],
+      bank: const HoleriteBank(
+        bankName: 'Sicredi',
+        branch: '0123',
+        accountNumber: '45678-9',
+      ),
     ),
   ),
   approvalsApiProvider.overrideWithValue(_PreviewApprovalsApi()),
