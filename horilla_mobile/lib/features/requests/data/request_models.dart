@@ -231,7 +231,10 @@ class AssetCategoryOption {
     final id = value['id'];
     final name = value['asset_category_name'];
     if (id is! int || name is! String || name.isEmpty) return null;
-    final count = value['asset_count'];
+    // available_count is the units that can be handed out; asset_count, all
+    // the category's assets in use or not, is only a fallback for servers
+    // that do not send it.
+    final count = value['available_count'] ?? value['asset_count'];
     return AssetCategoryOption(
       id: id,
       name: name,

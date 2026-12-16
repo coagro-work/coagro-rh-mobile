@@ -386,5 +386,15 @@ void main() {
       expect(option?.available, 0);
       expect(option?.name, 'Laptops');
     });
+
+    test('in stock is the units that can be handed out, not every asset', () {
+      final option = AssetCategoryOption.fromJson({
+        'id': 1,
+        'asset_category_name': 'Laptops',
+        'asset_count': 12,
+        'available_count': 3,
+      });
+      expect(option?.available, 3);
+    });
   });
 }
