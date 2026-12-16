@@ -28,6 +28,8 @@ class AttendanceCorrection {
     this.currentClockIn,
     this.currentClockOut,
     this.currentWorkedHour,
+    this.currentClockInDate,
+    this.currentClockOutDate,
   });
 
   final int attendanceId;
@@ -52,6 +54,13 @@ class AttendanceCorrection {
   final String? currentClockIn;
   final String? currentClockOut;
   final String? currentWorkedHour;
+
+  /// The stored dates of the clock-in and clock-out. A night shift clocked in
+  /// after midnight has its clock-in on the day after [attendanceDate];
+  /// rebuilding the date from [attendanceDate] moved it a day back and
+  /// changed the worked hours on approval.
+  final DateTime? currentClockInDate;
+  final DateTime? currentClockOutDate;
 
   bool get isValid => clockIn.isNotEmpty && reason.trim().isNotEmpty;
 
@@ -86,10 +95,8 @@ class AttendanceCorrection {
   Map<String, dynamic> toJson() => {
     'employee_id': employeeId,
     'attendance_date': _date(attendanceDate),
-    // The clock-in date defaults to the attendance date. An overnight
-    // shift's clock-out can land on the next day, which is why only the
-    // out-date is allowed to differ.
-    'attendance_clock_in_date': _date(attendanceDate),
+    // The stored clock-in date when known, else the attendance date.
+    'attendance_clock_in_date': _date(_clockInDate),
     'attendance_clock_in': hhmm(clockIn) ?? clockIn,
     if (clockOut != null && clockOut!.isNotEmpty) ...{
       'attendance_clock_out': hhmm(clockOut) ?? clockOut,
@@ -102,14 +109,23 @@ class AttendanceCorrection {
     if (workTypeId != null) 'work_type_id': workTypeId,
   };
 
-  /// Rolls the clock-out to the next day when it reads earlier than the
-  /// clock-in, which is what an overnight shift looks like.
+  DateTime get _clockInDate => currentClockInDate ?? attendanceDate;
+
+  /// The stored clock-out date while the times are unchanged; otherwise the
+  /// clock-in's date, rolled to the next day when the clock-out reads earlier
+  /// than the clock-in, which is what an overnight shift looks like.
   DateTime get _clockOutDate {
     final out = clockOut;
-    if (out == null || out.isEmpty) return attendanceDate;
+    final keptOut = currentClockOutDate;
+    if (keptOut != null &&
+        _sameTime(clockIn, currentClockIn) &&
+        _sameTime(clockOut, currentClockOut)) {
+      return keptOut;
+    }
+    if (out == null || out.isEmpty) return _clockInDate;
     return _minutes(out) < _minutes(clockIn)
-        ? attendanceDate.add(const Duration(days: 1))
-        : attendanceDate;
+        ? _clockInDate.add(const Duration(days: 1))
+        : _clockInDate;
   }
 
   /// `HH:MM` between clock-in and clock-out, overnight-aware.

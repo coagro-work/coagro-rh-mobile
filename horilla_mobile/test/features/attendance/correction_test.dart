@@ -17,6 +17,8 @@ AttendanceCorrection correction({
   DateTime? date,
   String? currentClockIn,
   String? currentClockOut,
+  DateTime? currentClockInDate,
+  DateTime? currentClockOutDate,
 }) => AttendanceCorrection(
   attendanceId: 11,
   employeeId: 42,
@@ -28,6 +30,8 @@ AttendanceCorrection correction({
   workTypeId: workTypeId,
   currentClockIn: currentClockIn,
   currentClockOut: currentClockOut,
+  currentClockInDate: currentClockInDate,
+  currentClockOutDate: currentClockOutDate,
 );
 
 void main() {
@@ -195,6 +199,34 @@ void main() {
         clockOut: '06:00:00',
       ).toJson();
       expect(json['attendance_clock_out'], '06:00');
+      expect(json['attendance_clock_out_date'], '2026-09-23');
+    });
+
+    test('a night shift clocked in after midnight keeps its clock-in date', () {
+      // Attendance of the 22nd, clocked in at 00:30 on the 23rd.
+      final json = correction(
+        clockIn: '00:15',
+        clockOut: '08:00',
+        currentClockIn: '00:30',
+        currentClockOut: '08:00',
+        currentClockInDate: DateTime(2026, 9, 23),
+        currentClockOutDate: DateTime(2026, 9, 23),
+      ).toJson();
+      expect(json['attendance_date'], '2026-09-22');
+      expect(json['attendance_clock_in_date'], '2026-09-23');
+      expect(json['attendance_clock_out_date'], '2026-09-23');
+    });
+
+    test('an overnight finish rolls from the stored clock-in date', () {
+      final json = correction(
+        clockIn: '22:00',
+        clockOut: '05:00',
+        currentClockIn: '22:00',
+        currentClockOut: '06:00',
+        currentClockInDate: DateTime(2026, 9, 22),
+        currentClockOutDate: DateTime(2026, 9, 23),
+      ).toJson();
+      expect(json['attendance_clock_in_date'], '2026-09-22');
       expect(json['attendance_clock_out_date'], '2026-09-23');
     });
 

@@ -72,6 +72,14 @@ class _CorrectionScreenState extends ConsumerState<CorrectionScreen> {
   static String _shown(String? time) =>
       AttendanceCorrection.hhmm(time) ?? time ?? '';
 
+  /// `YYYY-MM-DD` as a calendar day; null when absent or unreadable.
+  static DateTime? _dateFrom(Object? value) {
+    final parsed = value is String ? DateTime.tryParse(value) : null;
+    return parsed == null
+        ? null
+        : DateTime(parsed.year, parsed.month, parsed.day);
+  }
+
   int? _idFrom(Object? value) => switch (value) {
     final int id => id,
     final Map map => map['id'] is int ? map['id'] as int : null,
@@ -104,6 +112,8 @@ class _CorrectionScreenState extends ConsumerState<CorrectionScreen> {
       currentWorkedHour: _original?['attendance_worked_hour'] is String
           ? _original!['attendance_worked_hour'] as String
           : widget.day.workedHour,
+      currentClockInDate: _dateFrom(_original?['attendance_clock_in_date']),
+      currentClockOutDate: _dateFrom(_original?['attendance_clock_out_date']),
     );
 
     if (correction.clockIn.isEmpty) {
