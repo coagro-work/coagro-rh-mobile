@@ -189,6 +189,42 @@ class SessionController extends Notifier<Session?> {
         mode: mode,
       );
 
+  /// Follows the server's face-check switch without a new sign-in.
+  ///
+  /// The login response was the only place the app read it, so turning face
+  /// detection on or off reached nobody until they signed in again. Home
+  /// carries the current value in its capabilities; null (an older server)
+  /// leaves the session as it is.
+  Future<void> followFaceDetection(bool? enabled) async {
+    final current = state;
+    if (enabled == null ||
+        current == null ||
+        current.faceDetectionEnabled == enabled) {
+      return;
+    }
+    state = Session(
+      host: current.host,
+      user: current.user,
+      capabilities: current.capabilities,
+      isCleartext: current.isCleartext,
+      geoFencingEnabled: current.geoFencingEnabled,
+      faceDetectionEnabled: enabled,
+      mode: current.mode,
+    );
+    final store = ref.read(profileStoreProvider);
+    final profile = await store.read();
+    if (profile == null) return;
+    await store.write(
+      StoredProfile(
+        user: profile.user,
+        capabilities: profile.capabilities,
+        isCleartext: profile.isCleartext,
+        geoFencingEnabled: profile.geoFencingEnabled,
+        faceDetectionEnabled: enabled,
+      ),
+    );
+  }
+
   Future<void> signOut() async {
     await ref.read(tokenStoreProvider).clear();
     await ref.read(profileStoreProvider).clear();

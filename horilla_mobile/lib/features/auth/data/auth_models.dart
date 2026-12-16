@@ -36,6 +36,7 @@ class Capabilities {
     required this.features,
     this.currencySymbol,
     this.serverVersion,
+    this.faceDetection,
   });
 
   final String role;
@@ -57,6 +58,10 @@ class Capabilities {
   /// app build meets installs several releases apart.
   final String? serverVersion;
 
+  /// Whether clock-in/out asks for a face check. Null when the server does not
+  /// send it here (older releases: only the login response carries it).
+  final bool? faceDetection;
+
   static const empty = Capabilities(
     role: 'employee',
     permissions: {},
@@ -73,6 +78,7 @@ class Capabilities {
     if (json == null) return empty;
     final currency = json['currency_symbol'];
     final version = json['version'];
+    final face = json['face_detection'];
     return Capabilities(
       role: json['role'] is String ? json['role'] as String : 'employee',
       permissions: _bools(json['permissions']),
@@ -81,6 +87,7 @@ class Capabilities {
           ? currency
           : null,
       serverVersion: version is String && version.isNotEmpty ? version : null,
+      faceDetection: face is bool ? face : null,
     );
   }
 

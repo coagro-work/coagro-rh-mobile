@@ -42,5 +42,9 @@ final homeApiProvider = Provider<HomeApi>((ref) {
 /// refresh, so pull-to-refresh re-fetches without blanking the screen, and
 /// skeletons show only on a genuine first load.
 final homeProvider = FutureProvider<HomeData>((ref) async {
-  return ref.watch(homeApiProvider).fetch();
+  final data = await ref.watch(homeApiProvider).fetch();
+  await ref
+      .read(sessionProvider.notifier)
+      .followFaceDetection(data.capabilities.faceDetection);
+  return data;
 });
