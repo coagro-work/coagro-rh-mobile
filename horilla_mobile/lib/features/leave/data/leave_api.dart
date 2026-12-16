@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_failure.dart';
 import '../../../core/api/attachment.dart';
+import '../../../core/api/paging.dart';
 import '../../../core/auth/session.dart';
 import 'leave_models.dart';
 
@@ -18,15 +19,17 @@ class LeaveApi {
   /// home, where eight fragments of a single view justified it.
   Future<LeaveOverview> fetchOverview() async {
     try {
-      final responses = await Future.wait([
-        _dio.get<dynamic>('/leave/available-leave/'),
-        _dio.get<dynamic>('/leave/user-request/'),
+      // Both are paginated (20 a page). Reading only the first page dropped
+      // leave types past the 20th and every request older than the 20th.
+      final pages = await Future.wait([
+        fetchPages(_dio, '/leave/available-leave/'),
+        fetchPages(_dio, '/leave/user-request/', maxPages: 4),
       ]);
       final holidays = await _holidays();
 
       return LeaveOverview(
-        balances: _list(responses[0].data, LeaveBalance.fromJson),
-        requests: _list(responses[1].data, LeaveRequestSummary.fromJson),
+        balances: _list(pages[0], LeaveBalance.fromJson),
+        requests: _list(pages[1], LeaveRequestSummary.fromJson),
         holidays: _upcoming(_list(holidays, Holiday.fromJson)),
       );
     } on DioException catch (e) {

@@ -98,15 +98,10 @@ class RequestsApi {
   Future<List<AssetCategoryOption>> fetchAssetCategories() =>
       _list('/asset/asset-categories/', AssetCategoryOption.fromJson);
 
-  Future<List<T>> _list<T>(String path, T? Function(Object?) parse) async {
-    try {
-      final response = await _dio.get<dynamic>(path);
-      return _items(response.data, parse);
-    } on DioException catch (e) {
-      final failure = e.error;
-      throw failure is ApiFailure ? failure : const ApiUnknown();
-    }
-  }
+  /// Every page: asset categories are paginated (20 a page), and a first
+  /// page alone dropped the rest. The plain-list lookups are one page.
+  Future<List<T>> _list<T>(String path, T? Function(Object?) parse) async =>
+      _items(await fetchPages(_dio, path), parse);
 
   List<T> _items<T>(Object? body, T? Function(Object?) parse) {
     final raw = switch (body) {
