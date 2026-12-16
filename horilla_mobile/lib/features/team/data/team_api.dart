@@ -64,7 +64,11 @@ class TeamApi {
 
     final leaves = <TeamLeave>[];
     for (final row in leaveRows) {
-      if (row is! Map<String, dynamic> || row['status'] != 'approved') {
+      // A cancellation still waiting for a decision leaves the leave in
+      // force, as Home counts it; dropping it showed the person as in.
+      if (row is! Map<String, dynamic> ||
+          (row['status'] != 'approved' &&
+              row['status'] != 'cancel_requested')) {
         continue;
       }
       final employee = row['employee_id'];
