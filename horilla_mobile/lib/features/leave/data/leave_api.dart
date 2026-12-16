@@ -43,9 +43,16 @@ class LeaveApi {
   /// treated as fatal, that 403 would take the whole leave screen down with
   /// it. (It also reads a model the web no longer writes, so it is often
   /// empty there anyway.) An ended session still ends the screen.
+  ///
+  /// `upcoming` asks for the ones still ahead, in date order, with recurring
+  /// holidays on their next occurrence; a server that ignores it sends them
+  /// all and [_upcoming] sorts it out.
   Future<Object?> _holidays() async {
     try {
-      return (await _dio.get<dynamic>('/leave/holiday/')).data;
+      return (await _dio.get<dynamic>(
+        '/leave/holiday/',
+        queryParameters: {'upcoming': 'true', 'page_size': 50},
+      )).data;
     } on DioException catch (e) {
       if (e.error is ApiUnauthenticated) rethrow;
       return null;
@@ -135,11 +142,11 @@ class LeaveApi {
     return raw.map(item).whereType<T>().toList();
   }
 
-  /// Past holidays are history, not plans.
+  /// Past holidays are history, not plans; one under way today still counts.
   List<Holiday> _upcoming(List<Holiday> holidays) {
     final today = DateTime.now();
     final cutoff = DateTime(today.year, today.month, today.day);
-    return holidays.where((h) => !h.startDate.isBefore(cutoff)).toList()
+    return holidays.where((h) => !h.endDate.isBefore(cutoff)).toList()
       ..sort((a, b) => a.startDate.compareTo(b.startDate));
   }
 }

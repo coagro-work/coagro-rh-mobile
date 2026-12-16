@@ -157,6 +157,30 @@ void main() {
         isNotNull,
       );
     });
+
+    test('a recurring holiday is shown on its next occurrence', () {
+      final holiday = Holiday.fromJson({
+        'id': 2,
+        'name': 'Independência',
+        'start_date': '2019-09-07',
+        'end_date': '2019-09-07',
+        'recurring': true,
+        'next_start_date': '2026-09-07',
+        'next_end_date': '2026-09-07',
+      })!;
+      expect(holiday.startDate, DateTime(2026, 9, 7));
+      expect(holiday.endDate, DateTime(2026, 9, 7));
+    });
+
+    test('a multi-day holiday keeps its last day', () {
+      final holiday = Holiday.fromJson({
+        'id': 3,
+        'name': 'Carnaval',
+        'start_date': '2027-02-08',
+        'end_date': '2027-02-09',
+      })!;
+      expect(holiday.endDate, DateTime(2027, 2, 9));
+    });
   });
 }
 

@@ -157,22 +157,34 @@ class Holiday {
     required this.id,
     required this.name,
     required this.startDate,
-  });
+    DateTime? endDate,
+  }) : endDate = endDate ?? startDate;
 
   final int id;
   final String name;
   final DateTime startDate;
 
+  /// The last day; the start for a one-day holiday.
+  final DateTime endDate;
+
+  /// `next_start_date` / `next_end_date` are the occurrence still ahead -- a
+  /// recurring holiday moved to this year or next -- and win over the dates
+  /// it was entered with, which for a recurring one are years old.
   static Holiday? fromJson(Object? value) {
     if (value is! Map<String, dynamic>) return null;
+    DateTime? day(String key) {
+      final raw = value[key];
+      return raw is String ? DateTime.tryParse(raw) : null;
+    }
+
     final name = value['name'];
-    final start = value['start_date'];
-    final startDate = start is String ? DateTime.tryParse(start) : null;
+    final startDate = day('next_start_date') ?? day('start_date');
     if (name is! String || name.isEmpty || startDate == null) return null;
     return Holiday(
       id: value['id'] is int ? value['id'] as int : 0,
       name: name,
       startDate: startDate,
+      endDate: day('next_end_date') ?? day('end_date'),
     );
   }
 }
