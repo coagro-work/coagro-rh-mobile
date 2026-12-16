@@ -9,6 +9,8 @@
 /// their own -- so each parser drops rows belonging to [selfId].
 library;
 
+import 'dart:convert';
+
 import 'package:intl/intl.dart';
 
 import '../../../l10n/l10n.dart';
@@ -136,6 +138,8 @@ class ApprovalItem {
           l10n.approvalsOverlapWarning(clashes),
         if (!canReject) l10n.approvalsRejectOnWeb,
       ]),
+      reason: _text(v['description']),
+      submitted: _date(v['created_at']),
       canReject: canReject,
     );
   }
@@ -195,9 +199,15 @@ class ApprovalItem {
     if (v is! Map<String, dynamic>) return null;
     final employeeId = v['employee_id'];
     if (employeeId is! int || employeeId == selfId) return null;
-    final date = _date(v['attendance_date']);
-    final inTime = _hm(v['attendance_clock_in']);
-    final outTime = _hm(v['attendance_clock_out']);
+    // For a correction of an existing record the row still holds the times
+    // as they stand; what is being asked for is in `requested_data`, a JSON
+    // string. Showing the row's times had the manager approve the old ones.
+    final requested = _requestedData(v['requested_data']);
+    final source = requested ?? v;
+    final date =
+        _date(source['attendance_date']) ?? _date(v['attendance_date']);
+    final inTime = _hm(source['attendance_clock_in']);
+    final outTime = _hm(source['attendance_clock_out']);
     return ApprovalItem(
       kind: ApprovalKind.attendance,
       id: _int(v['id']),
@@ -316,6 +326,19 @@ class ApprovalItem {
 
   static DateTime? _date(Object? v) =>
       v is String ? DateTime.tryParse(v)?.toLocal() : null;
+
+  /// `requested_data` arrives as a JSON-encoded string (Attendance.serialize);
+  /// null when absent or unreadable, so the row's own fields are used.
+  static Map<String, dynamic>? _requestedData(Object? v) {
+    if (v is Map<String, dynamic>) return v;
+    if (v is! String || v.trim().isEmpty) return null;
+    try {
+      final decoded = jsonDecode(v);
+      return decoded is Map<String, dynamic> ? decoded : null;
+    } on FormatException {
+      return null;
+    }
+  }
 
   /// "08:51:00" -> "08:51".
   static String? _hm(Object? v) =>

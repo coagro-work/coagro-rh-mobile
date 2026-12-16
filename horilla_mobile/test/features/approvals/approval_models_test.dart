@@ -75,6 +75,16 @@ void main() {
       final item = ApprovalItem.fromLeave(leave(clashes: 2), selfId: self)!;
       expect(item.warning, 'Overlaps 2 approved leaves in the team.');
     });
+
+    test("the employee's reason and the submission date reach the approver", () {
+      final item = ApprovalItem.fromLeave({
+        ...leave(),
+        'description': 'Consulta médica',
+        'created_at': '2026-10-01T09:30:00Z',
+      }, selfId: self)!;
+      expect(item.reason, 'Consulta médica');
+      expect(item.submitted, isNotNull);
+    });
   });
 
   group('shift and work type', () {
@@ -126,6 +136,34 @@ void main() {
         'employee_id': 119,
       }, selfId: self)!;
       expect(item.canReject, isFalse);
+      expect(item.ask, 'Correction for 23 Sep · 08:51–18:51');
+    });
+
+    test('an edit request shows the times asked for, not the current ones', () {
+      final item = ApprovalItem.fromAttendanceRequest({
+        'id': 3237,
+        'employee_first_name': 'Angel',
+        'employee_last_name': 'Sanor',
+        'attendance_date': '2026-09-23',
+        'attendance_clock_in': '09:40:00',
+        'attendance_clock_out': '18:51:00',
+        'employee_id': 119,
+        'requested_data':
+            '{"attendance_date": "2026-09-23", "attendance_clock_in": '
+            '"08:00:00", "attendance_clock_out": "17:00:00"}',
+      }, selfId: self)!;
+      expect(item.ask, 'Correction for 23 Sep · 08:00–17:00');
+    });
+
+    test('unreadable requested_data falls back to the row', () {
+      final item = ApprovalItem.fromAttendanceRequest({
+        'id': 3238,
+        'attendance_date': '2026-09-23',
+        'attendance_clock_in': '08:51:00',
+        'attendance_clock_out': '18:51:00',
+        'employee_id': 119,
+        'requested_data': 'not json',
+      }, selfId: self)!;
       expect(item.ask, 'Correction for 23 Sep · 08:51–18:51');
     });
   });
