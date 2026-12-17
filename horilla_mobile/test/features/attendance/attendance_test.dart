@@ -360,5 +360,35 @@ void main() {
       expect(find.text('COULD NOT LOAD'), findsOneWidget);
       expect(find.text('Tap to try again'), findsOneWidget);
     });
+
+    testWidgets('a long history of months scrolls instead of overflowing', (
+      tester,
+    ) async {
+      // A year and a half of punches, one per month: more rows than half a
+      // phone screen holds, which is where the sheet used to stop.
+      final days = [
+        for (var i = 0; i < 18; i++)
+          AttendanceDay(id: i + 1, date: DateTime(2025, 7 + i, 10)),
+      ];
+      await pumpAttendance(tester, load: () async => sample(days: days));
+      await tester.pump();
+
+      await tester.tap(find.byIcon(Icons.arrow_drop_down));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      final oldest = find.text('July 2025');
+      await tester.scrollUntilVisible(
+        oldest,
+        200,
+        scrollable: find.descendant(
+          of: find.byType(BottomSheet),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      await tester.ensureVisible(oldest);
+      await tester.pumpAndSettle();
+      expect(oldest.hitTestable(), findsOneWidget);
+    });
   });
 }
