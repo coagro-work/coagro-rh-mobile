@@ -90,6 +90,24 @@ flutter pub get
 flutter run
 ```
 
+The sign-in screen starts on the public demo, `https://hr.demo.horilla.com`. Tap **change** next to the server to type your own, or set it at launch with `--dart-define=HORILLA_HOST=...`.
+
+#### Signing in to a local server
+
+Start the Horilla server from the parent repository (`docker compose up`, served on `http://localhost:8000`), then run the app in the browser:
+
+```bash
+flutter run -d chrome --web-port=8080 --dart-define=HORILLA_HOST=http://localhost:8000
+```
+
+Sign in with your normal Horilla username and password. If you get **"No connection"**, check these:
+
+- **Type the address with `http://`.** Without it the app uses `https://`, which the local server doesn't answer.
+- **Don't use the demo server from the browser.** `hr.demo.horilla.com` doesn't allow cross-origin (CORS) requests, so a browser build pointed at it always fails.
+- **Keep `--web-port=8080`.** The app remembers the last server in the browser's storage, and that storage is tied to the port. Without a fixed port, `flutter run` picks a new one each time, the app forgets your server and goes back to the demo.
+
+The local server only accepts the addresses in `ALLOWED_HOSTS` (in the parent repo's `docker-compose.yml`): `localhost`, `127.0.0.1` and `host.docker.internal`. To reach it from another address, such as a phone on the same network, add that address there first. Otherwise Django answers `400 Bad Request`.
+
 Don't have a Horilla server handy? Run the **preview build**. It runs the real app on sample data, with no server or sign-in:
 
 ```bash

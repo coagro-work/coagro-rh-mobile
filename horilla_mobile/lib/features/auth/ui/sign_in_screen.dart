@@ -16,7 +16,15 @@ import '../../../shared/widgets/pressable.dart';
 /// The host field is on the first screen rather than buried in settings
 /// because self-hosted installs are the common case for this product.
 /// Server the host field starts on. See the controller below for why.
-const String kDefaultHost = 'https://hr.demo.horilla.com';
+///
+/// Overridable at build time with `--dart-define=HORILLA_HOST=...`. On the
+/// web this matters: the public demo does not answer CORS, so a browser
+/// build left on it can only ever show "no connection". And `flutter run`
+/// serves each run from a new port, which wipes the remembered server.
+const String kDefaultHost = String.fromEnvironment(
+  'HORILLA_HOST',
+  defaultValue: 'https://hr.demo.horilla.com',
+);
 
 class SignInScreen extends ConsumerStatefulWidget {
   const SignInScreen({super.key, this.onSignedIn});
