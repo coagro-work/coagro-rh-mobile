@@ -90,7 +90,14 @@ flutter pub get
 flutter run
 ```
 
-The sign-in screen starts on the public demo, `https://hr.demo.horilla.com`. Tap **change** next to the server to type your own, or set it at launch with `--dart-define=HORILLA_HOST=...`.
+The sign-in screen starts on Coagro RH in production, `https://rh.coagro.work`. Tap **change** next to the server to type another, or set it at launch with `--dart-define=HORILLA_HOST=...`.
+
+Release builds need no define, since production is the default:
+
+```bash
+flutter build apk --release      # Android
+flutter build ipa --release      # iOS
+```
 
 #### Signing in: CoagroID, Microsoft and the WhatsApp code
 

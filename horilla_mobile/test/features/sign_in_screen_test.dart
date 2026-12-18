@@ -63,7 +63,7 @@ void main() {
   testWidgets('the server sits in the footer until asked for', (tester) async {
     await tester.pumpWidget(wrap(const SignInScreen()));
 
-    expect(find.textContaining('hr.demo.horilla.com'), findsOneWidget);
+    expect(find.textContaining('rh.coagro.work'), findsOneWidget);
 
     final handle = tester.ensureSemantics();
     final footer = find.bySemanticsLabel(RegExp('change server'));

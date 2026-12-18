@@ -92,7 +92,7 @@ void main() {
       );
     });
 
-    testWidgets('the sign-in screen opens on it instead of the demo', (
+    testWidgets('the sign-in screen opens on it instead of Coagro RH', (
       tester,
     ) async {
       await LastHostStore().write('http://localhost:8011');
@@ -103,17 +103,17 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
 
       expect(find.textContaining('localhost'), findsWidgets);
-      expect(find.textContaining('hr.demo.horilla.com'), findsNothing);
+      expect(find.textContaining('rh.coagro.work'), findsNothing);
     });
 
-    testWidgets('with none stored it still opens on the demo', (tester) async {
+    testWidgets('with none stored it opens on Coagro RH', (tester) async {
       final container = ProviderContainer();
       addTearDown(container.dispose);
 
       await tester.pumpWidget(_app(container));
       await tester.pump(const Duration(milliseconds: 50));
 
-      expect(find.textContaining('hr.demo.horilla.com'), findsOneWidget);
+      expect(find.textContaining('rh.coagro.work'), findsOneWidget);
     });
   });
 

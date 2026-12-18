@@ -19,14 +19,15 @@ import 'whatsapp_sign_in.dart';
 /// the WhatsApp code), and, set apart beneath them, the emergency entry with
 /// the local username and password for the instance's administrators.
 ///
-/// Server the app signs in to. Overridable at build time with
-/// `--dart-define=HORILLA_HOST=...`. On the web this matters: the public demo
-/// does not answer CORS, so a browser build left on it can only ever show
-/// "no connection". And `flutter run` serves each run from a new port, which
-/// wipes the remembered server.
+/// Server the app signs in to: Coagro RH in production. CoagroID, Microsoft
+/// and the WhatsApp code all go to it, and only the emergency entry shows
+/// the server field, so a build that starts anywhere else cannot sign in.
+/// Overridable at build time with `--dart-define=HORILLA_HOST=...`, to run
+/// against a local server (`flutter run` serves each run from a new port,
+/// which wipes the remembered server).
 const String kDefaultHost = String.fromEnvironment(
   'HORILLA_HOST',
-  defaultValue: 'https://hr.demo.horilla.com',
+  defaultValue: 'https://rh.coagro.work',
 );
 
 enum _View { methods, whatsapp, admin }
@@ -44,10 +45,9 @@ class SignInScreen extends ConsumerStatefulWidget {
 }
 
 class _SignInScreenState extends ConsumerState<SignInScreen> {
-  // Prefilled with the public demo. An app whose first screen demands a
-  // server address nobody has is the most likely way a store review fails as
-  // "unable to review", and it saves everyone else typing a URL on a phone.
-  // Editable, and the https:// default still applies once it is cleared.
+  // Prefilled with Coagro RH, so nobody types a URL on a phone. Editable on
+  // the emergency entry, and the https:// default still applies once it is
+  // cleared.
   final _host = TextEditingController(text: kDefaultHost);
   final _username = TextEditingController();
   final _password = TextEditingController();
