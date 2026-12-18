@@ -25,6 +25,7 @@ class StoredSession {
     required this.accessToken,
     required this.refreshToken,
     this.mode = ServerMode.full,
+    this.keycloakRefreshToken = '',
   });
 
   final String host;
@@ -34,11 +35,17 @@ class StoredSession {
   final String refreshToken;
   final ServerMode mode;
 
+  /// Set when the session began with a Keycloak sign-in (CoagroID or
+  /// Microsoft), and used only to end that Keycloak session on sign-out.
+  /// Secret like the rest of this record, so it lives here, in the Keychain.
+  final String keycloakRefreshToken;
+
   Map<String, dynamic> toJson() => {
     'host': host,
     'access': accessToken,
     'refresh': refreshToken,
     'mode': mode.name,
+    if (keycloakRefreshToken.isNotEmpty) 'kc_refresh': keycloakRefreshToken,
   };
 
   static StoredSession? fromJson(Map<String, dynamic> json) {
@@ -52,6 +59,9 @@ class StoredSession {
       accessToken: access,
       refreshToken: refresh,
       mode: ServerMode.fromWire(json['mode']),
+      keycloakRefreshToken: json['kc_refresh'] is String
+          ? json['kc_refresh'] as String
+          : '',
     );
   }
 
@@ -61,6 +71,7 @@ class StoredSession {
         accessToken: accessToken ?? this.accessToken,
         refreshToken: refreshToken ?? this.refreshToken,
         mode: mode,
+        keycloakRefreshToken: keycloakRefreshToken,
       );
 }
 

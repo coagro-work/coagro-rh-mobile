@@ -1,11 +1,14 @@
 /// Session state, and the providers that hang off it.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/auth/data/auth_api.dart';
 import '../../features/auth/data/auth_models.dart';
+import '../../features/auth/data/keycloak_auth.dart';
 import '../../l10n/l10n.dart';
 import '../api/api_client.dart';
 import '../api/api_failure.dart';
@@ -61,6 +64,41 @@ final authApiProvider = Provider<AuthApi>(
   (ref) => AuthApi(ref.watch(apiClientProvider)),
 );
 
+/// Keycloak's side of a CoagroID / Microsoft sign-in. A provider so tests
+/// can stand in for the system browser.
+final keycloakAuthProvider = Provider<KeycloakAuthenticator>(
+  (ref) => AppAuthKeycloakAuthenticator(),
+);
+
+/// A server that answered `/health/` as one the app can talk to.
+@immutable
+class ServerTarget {
+  const ServerTarget({
+    required this.host,
+    required this.mode,
+    required this.isCleartext,
+  });
+
+  final String host;
+  final ServerMode mode;
+  final bool isCleartext;
+}
+
+/// A WhatsApp code on its way to someone: where to send it back, and what
+/// was typed to ask for it (asking again sends a new code).
+@immutable
+class PendingWhatsAppSignIn {
+  const PendingWhatsAppSignIn({
+    required this.target,
+    required this.login,
+    required this.challenge,
+  });
+
+  final ServerTarget target;
+  final String login;
+  final WhatsAppChallenge challenge;
+}
+
 final sessionProvider = NotifierProvider<SessionController, Session?>(
   SessionController.new,
 );
@@ -69,7 +107,8 @@ class SessionController extends Notifier<Session?> {
   @override
   Session? build() => null;
 
-  /// Signs in, and only then persists anything.
+  /// Signs in with the local username and password -- the emergency entry
+  /// for the instance's administrators -- and only then persists anything.
   ///
   /// Order matters: probe the host, then authenticate, then store. A failure
   /// at any step leaves nothing behind, so a half-finished sign-in cannot
@@ -79,21 +118,133 @@ class SessionController extends Notifier<Session?> {
     required String username,
     required String password,
   }) async {
+    final target = await _reach(rawHost);
+    final result = await ref
+        .read(authApiProvider)
+        .signIn(
+          host: target.host,
+          mode: target.mode,
+          username: username,
+          password: password,
+        );
+    await _establish(target, result);
+  }
+
+  /// Signs in through Keycloak: CoagroID on Keycloak's own page, or
+  /// Microsoft through its identity provider.
+  ///
+  /// The server is checked before the browser opens, so a wrong address is
+  /// said up front rather than after the person has typed a password.
+  Future<void> signInWithKeycloak({
+    required String rawHost,
+    required KeycloakMethod method,
+  }) async {
+    final target = await _reach(rawHost);
+    if (target.mode != ServerMode.full) {
+      throw ApiIncompatibleServer(l10n.signInSsoNeedsCoagroServer);
+    }
+    final keycloak = ref.read(keycloakAuthProvider);
+    final tokens = await keycloak.signIn(method);
+    try {
+      final result = await ref
+          .read(authApiProvider)
+          .keycloakSignIn(
+            host: target.host,
+            mode: target.mode,
+            idToken: tokens.idToken,
+          );
+      await _establish(
+        target,
+        result,
+        keycloakRefreshToken: tokens.refreshToken,
+      );
+    } catch (_) {
+      // Coagro RH refused (no linked account, say): no Keycloak session is
+      // left open behind a sign-in that did not happen.
+      unawaited(keycloak.endSession(tokens.refreshToken));
+      rethrow;
+    }
+  }
+
+  /// Sends a sign-in code to the WhatsApp of whoever [login] (a CPF or a
+  /// WhatsApp number) belongs to. Nothing is stored until the code is typed.
+  Future<PendingWhatsAppSignIn> requestWhatsAppCode({
+    required String rawHost,
+    required String login,
+  }) async {
+    final target = await _reach(rawHost);
+    final challenge = await ref
+        .read(authApiProvider)
+        .requestWhatsAppCode(
+          host: target.host,
+          mode: target.mode,
+          login: login,
+        );
+    return PendingWhatsAppSignIn(
+      target: target,
+      login: login,
+      challenge: challenge,
+    );
+  }
+
+  /// A new code for the same person; the previous one stops working.
+  Future<PendingWhatsAppSignIn> resendWhatsAppCode(
+    PendingWhatsAppSignIn pending,
+  ) async {
+    final challenge = await ref
+        .read(authApiProvider)
+        .requestWhatsAppCode(
+          host: pending.target.host,
+          mode: pending.target.mode,
+          login: pending.login,
+        );
+    return PendingWhatsAppSignIn(
+      target: pending.target,
+      login: pending.login,
+      challenge: challenge,
+    );
+  }
+
+  Future<void> verifyWhatsAppCode(
+    PendingWhatsAppSignIn pending,
+    String code,
+  ) async {
+    final result = await ref
+        .read(authApiProvider)
+        .verifyWhatsAppCode(
+          host: pending.target.host,
+          mode: pending.target.mode,
+          ticket: pending.challenge.ticket,
+          code: code,
+        );
+    await _establish(pending.target, result);
+  }
+
+  /// Normalises what was typed and asks the server what it is, before any
+  /// credential goes anywhere.
+  Future<ServerTarget> _reach(String rawHost) async {
     final normalised = normaliseHost(rawHost);
     if (!normalised.isValid) {
       throw ApiIncompatibleServer(normalised.error!);
     }
-    final host = normalised.host;
-
-    final api = ref.read(authApiProvider);
-    final mode = await api.probe(host);
-
-    final result = await api.signIn(
-      host: host,
+    final mode = await ref.read(authApiProvider).probe(normalised.host);
+    return ServerTarget(
+      host: normalised.host,
       mode: mode,
-      username: username,
-      password: password,
+      isCleartext: normalised.isCleartext,
     );
+  }
+
+  /// Turns an accepted sign-in -- whichever way it happened -- into the
+  /// session, and only then persists anything.
+  Future<void> _establish(
+    ServerTarget target,
+    SignInResult result, {
+    String keycloakRefreshToken = '',
+  }) async {
+    final host = target.host;
+    final mode = target.mode;
+    final api = ref.read(authApiProvider);
 
     // Each mode has its own bar, checked before anything is stored, so a
     // rejection leaves no half-session behind.
@@ -119,13 +270,14 @@ class SessionController extends Notifier<Session?> {
             accessToken: result.accessToken,
             refreshToken: result.refreshToken,
             mode: mode,
+            keycloakRefreshToken: keycloakRefreshToken,
           ),
         );
 
     final profile = StoredProfile(
       user: result.user,
       capabilities: capabilities,
-      isCleartext: normalised.isCleartext,
+      isCleartext: target.isCleartext,
       geoFencingEnabled: result.geoFencingEnabled,
       faceDetectionEnabled: result.faceDetectionEnabled,
     );
@@ -225,11 +377,29 @@ class SessionController extends Notifier<Session?> {
     );
   }
 
+  /// Ends the session here first, then on the servers.
+  ///
+  /// The device forgets everything at once, so sign-out works offline and
+  /// never waits on the network. Then, best effort: the refresh token is
+  /// blacklisted on the Coagro RH server, and the Keycloak session (when the
+  /// sign-in went through it) is ended, so neither can be used again.
   Future<void> signOut() async {
+    final stored = await ref.read(tokenStoreProvider).read();
     await ref.read(tokenStoreProvider).clear();
     await ref.read(profileStoreProvider).clear();
     // The last server is kept on purpose: the next sign-in starts from it.
     state = null;
     resetUserDataAfterFrame(ref);
+    if (stored != null) unawaited(_endRemoteSessions(stored));
+  }
+
+  Future<void> _endRemoteSessions(StoredSession stored) async {
+    final api = ref.read(authApiProvider);
+    final keycloak = ref.read(keycloakAuthProvider);
+    await Future.wait([
+      if (stored.mode == ServerMode.full && stored.refreshToken.isNotEmpty)
+        api.logout(host: stored.host, refreshToken: stored.refreshToken),
+      keycloak.endSession(stored.keycloakRefreshToken),
+    ]);
   }
 }

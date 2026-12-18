@@ -147,6 +147,17 @@ class _MonthPicker extends ConsumerWidget {
             : () async {
                 final picked = await showModalBottomSheet<DateTime>(
                   context: context,
+                  // Above the tab bar: on the tab's own navigator the bar
+                  // paints over the bottom of the sheet.
+                  useRootNavigator: true,
+                  // A server with a long history offers many months. Without
+                  // this the sheet is capped at about half the screen and the
+                  // list overflows it; with it the sheet grows to fit and
+                  // scrolls once it reaches the cap below.
+                  isScrollControlled: true,
+                  constraints: BoxConstraints(
+                    maxHeight: MediaQuery.sizeOf(context).height * 0.7,
+                  ),
                   backgroundColor: AppColors.surface,
                   shape: const RoundedRectangleBorder(
                     borderRadius: BorderRadius.vertical(
@@ -154,8 +165,8 @@ class _MonthPicker extends ConsumerWidget {
                     ),
                   ),
                   builder: (context) => SafeArea(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
+                    child: ListView(
+                      shrinkWrap: true,
                       children: [
                         const SizedBox(height: AppSpace.x12),
                         for (final m in months)

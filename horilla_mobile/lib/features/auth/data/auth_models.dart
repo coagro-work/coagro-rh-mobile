@@ -184,3 +184,46 @@ class SignInResult {
     );
   }
 }
+
+/// A WhatsApp code on its way: what the code screen needs to show and send.
+class WhatsAppChallenge {
+  const WhatsAppChallenge({
+    required this.ticket,
+    required this.sentTo,
+    required this.validMinutes,
+    required this.resendWait,
+    this.notice,
+  });
+
+  /// Signed by the server; names the sign-up the code went to. Sent back
+  /// with the code.
+  final String ticket;
+
+  /// The last digits of the number the code went to, e.g. `•••• 0001`.
+  final String sentTo;
+
+  final int validMinutes;
+
+  /// Seconds before another code can be asked for.
+  final int resendWait;
+
+  /// Why no new code went out this time (asked again too soon, too many
+  /// codes for the number), when that happened. The last code still works.
+  final String? notice;
+
+  static WhatsAppChallenge? fromJson(Map<String, dynamic> json) {
+    final ticket = json['ticket'];
+    if (ticket is! String || ticket.isEmpty) return null;
+    final sentTo = json['sent_to'];
+    final minutes = json['valid_minutes'];
+    final wait = json['resend_wait'];
+    final notice = json['notice'];
+    return WhatsAppChallenge(
+      ticket: ticket,
+      sentTo: sentTo is String ? sentTo : '',
+      validMinutes: minutes is int ? minutes : 10,
+      resendWait: wait is int && wait > 0 ? wait : 0,
+      notice: notice is String && notice.isNotEmpty ? notice : null,
+    );
+  }
+}
