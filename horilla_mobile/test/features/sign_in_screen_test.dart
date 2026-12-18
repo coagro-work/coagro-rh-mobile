@@ -54,7 +54,8 @@ void main() {
       find.text("Emergency sign-in for the instance's administrators"),
       findsOneWidget,
     );
-    expect(find.text('NWERP'), findsOneWidget);
+    // No vendor footer on the Coagro RH sign-in.
+    expect(find.textContaining('NWERP'), findsNothing);
     // No password on the first screen: that is the emergency entry's.
     expect(find.text('PASSWORD'), findsNothing);
     expect(find.text('SERVER'), findsNothing);
