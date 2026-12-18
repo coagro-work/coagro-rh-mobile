@@ -225,4 +225,142 @@ class AuthApi {
       throw failure is ApiFailure ? failure : const ApiUnknown();
     }
   }
+
+  /// Blacklists [refreshToken] on the server, so it cannot be traded for
+  /// new access tokens after sign-out. Best effort: never throws.
+  Future<void> logout({
+    required String host,
+    required String refreshToken,
+  }) async {
+    try {
+      await _client.dio.post<dynamic>(
+        '$host${ServerMode.full.prefix}/auth/logout/',
+        data: {'refresh': refreshToken},
+        options: Options(
+          extra: {AuthInterceptor.skipAuthKey: true},
+          validateStatus: (_) => true,
+        ),
+      );
+    } catch (_) {
+      // Offline or already invalid: the device has forgotten it either way.
+    }
+  }
+
+  /// Trades the id_token of a Keycloak sign-in (CoagroID or Microsoft) for
+  /// this server's tokens. The server checks the token itself -- signature,
+  /// issuer, and that it was issued to the app's client -- and finds the
+  /// account the same way the website does.
+  Future<SignInResult> keycloakSignIn({
+    required String host,
+    required ServerMode mode,
+    required String idToken,
+  }) {
+    return _signInCall(host, mode, '/auth/keycloak/', {
+      'id_token': idToken,
+    }, notOnServer: l10n.signInKeycloakNotOnServer);
+  }
+
+  /// Sends a sign-in code to the WhatsApp of the approved self sign-up found
+  /// by [login] (a CPF or a WhatsApp number).
+  Future<WhatsAppChallenge> requestWhatsAppCode({
+    required String host,
+    required ServerMode mode,
+    required String login,
+  }) async {
+    _requireFullMode(mode);
+    final body = await _post(host, mode, '/auth/whatsapp/request/', {
+      'login': login,
+    }, notOnServer: l10n.signInWhatsAppNotOnServer);
+    final challenge = body is Map<String, dynamic>
+        ? WhatsAppChallenge.fromJson(body)
+        : null;
+    if (challenge == null) throw const ApiIncompatibleServer();
+    return challenge;
+  }
+
+  /// The code sent on WhatsApp, with the ticket of its request, signs in.
+  Future<SignInResult> verifyWhatsAppCode({
+    required String host,
+    required ServerMode mode,
+    required String ticket,
+    required String code,
+  }) {
+    return _signInCall(host, mode, '/auth/whatsapp/verify/', {
+      'ticket': ticket,
+      'code': code,
+    }, notOnServer: l10n.signInWhatsAppNotOnServer);
+  }
+
+  Future<SignInResult> _signInCall(
+    String host,
+    ServerMode mode,
+    String path,
+    Map<String, dynamic> data, {
+    required String notOnServer,
+  }) async {
+    _requireFullMode(mode);
+    final body = await _post(host, mode, path, data, notOnServer: notOnServer);
+    final result = body is Map<String, dynamic>
+        ? SignInResult.fromJson(body)
+        : null;
+    if (result == null) throw const ApiIncompatibleServer();
+    return result;
+  }
+
+  /// Keycloak and the WhatsApp code arrived with the Coagro RH mobile API;
+  /// compat-mode servers (stock Horilla) have neither.
+  void _requireFullMode(ServerMode mode) {
+    if (mode != ServerMode.full) {
+      throw ApiIncompatibleServer(l10n.signInSsoNeedsCoagroServer);
+    }
+  }
+
+  /// POSTs to a sign-in endpoint, surfacing the server's own words.
+  ///
+  /// These endpoints explain each refusal in `error` (wrong code, sign-up
+  /// awaiting HR, account not linked), and the generic mapping would turn
+  /// most of them into "not found" or "sign in again".
+  Future<Object?> _post(
+    String host,
+    ServerMode mode,
+    String path,
+    Map<String, dynamic> data, {
+    required String notOnServer,
+  }) async {
+    try {
+      final response = await _client.dio.post<dynamic>(
+        '$host${mode.prefix}$path',
+        data: data,
+        options: Options(extra: {AuthInterceptor.skipAuthKey: true}),
+      );
+      return response.data;
+    } on DioException catch (e) {
+      final status = e.response?.statusCode;
+      final body = e.response?.data;
+      final message = body is Map && body['error'] is String
+          ? body['error'] as String
+          : null;
+      final mapped = e.error is ApiFailure
+          ? e.error as ApiFailure
+          : const ApiUnknown();
+      // A 404 without our wording is a server without the endpoint.
+      if (status == 404 && message == null) {
+        throw ApiIncompatibleServer(notOnServer);
+      }
+      if (message == null) throw mapped;
+      switch (status) {
+        case 400:
+          throw ApiValidation(const {}, message);
+        case 401:
+          throw ApiUnauthenticated(message);
+        case 403:
+          throw ApiForbidden(message);
+        case 404:
+          throw ApiNotFound(message);
+        case 503:
+          throw ApiServer(message);
+      }
+      throw mapped;
+    }
+  }
 }

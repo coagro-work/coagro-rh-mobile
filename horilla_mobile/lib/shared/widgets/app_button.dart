@@ -10,6 +10,9 @@ import 'pressable.dart';
 /// shared 0.97 scale -- and its own brand shadow on the primary.
 enum AppButtonTone {
   primary,
+
+  /// Ink fill: the sign-in screen's main way in, as on every NWERP sign-in.
+  ink,
   onDark,
   outlinedOnDark,
   danger,
@@ -102,6 +105,8 @@ class AppButton extends StatelessWidget {
         // sign-in: white on #E54F38 is ~3.8:1, under the 4.5:1 that button
         // text needs. The handoff's own contrast note says the same.
         return (AppColors.brandStrong, AppColors.surface, null);
+      case AppButtonTone.ink:
+        return (AppColors.ink, AppColors.surface, null);
       case AppButtonTone.onDark:
         // White fill on an ink surface; the punch screen's primary.
         return (AppColors.surface, AppColors.ink, null);

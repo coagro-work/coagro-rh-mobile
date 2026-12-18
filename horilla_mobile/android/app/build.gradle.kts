@@ -35,6 +35,10 @@ android {
         // check the Play Console before the first upload.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // Where Keycloak sends the browser back after CoagroID / Microsoft
+        // sign-in (flutter_appauth): br.coagro.rh:/oauthredirect. Must match
+        // kKeycloakRedirectUrl and the redirect URI of the Keycloak client.
+        manifestPlaceholders.putAll(mapOf("appAuthRedirectScheme" to "br.coagro.rh"))
     }
 
     buildTypes {

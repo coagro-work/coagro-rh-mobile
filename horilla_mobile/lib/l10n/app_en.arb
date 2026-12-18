@@ -1,19 +1,17 @@
 {
   "@@locale": "en",
   "appTitle": "Coagro RH",
-  "signInHeadline": "Your workday,\nin your pocket.",
+  "signInHeadline": "Sign in to Coagro RH",
   "@signInHeadline": {
     "description": "Sign-in screen headline. The line break is intentional; it is set as two lines in the design."
   },
-  "signInSubcopy": "Punch in, book leave and track approvals on Coagro RH.",
+  "signInSubcopy": "Sign in with your organisation's account.",
   "signInServerLabel": "Server",
   "signInServerHint": "https://hr.yourcompany.com",
   "signInUsernameLabel": "Username",
   "signInPasswordLabel": "Password",
   "signInAction": "Sign in",
   "signInBusy": "Signing in…",
-  "signInOr": "or",
-  "signInSso": "Continue with SSO",
   "signInFooter": "Self-hosted · you control your data",
   "signInBadCredentials": "Wrong username or password.",
   "signInCleartextWarning": "This connection is not encrypted. Only use http:// on a network you trust.",
@@ -1472,5 +1470,60 @@
         "type": "String"
       }
     }
-  }
+  },
+  "signInWithCoagroId": "Sign in with CoagroID",
+  "signInWithMicrosoft": "Sign in with Microsoft",
+  "signInWithWhatsApp": "Sign in with a WhatsApp code",
+  "signInHelp": "Can't sign in? Access is managed by your organisation's identity provider: talk to your administrator.",
+  "signInAdminLink": "Emergency sign-in for the instance's administrators",
+  "@signInAdminLink": {
+    "description": "Link to the local username/password form, as on every NWERP sign-in page."
+  },
+  "signInAdminTitle": "Emergency sign-in",
+  "signInAdminSubcopy": "The local Coagro RH username and password, for the instance's administrators only.",
+  "signInBackToMethods": "Other ways to sign in",
+  "signInProductOf": "A product by",
+  "@signInProductOf": {
+    "description": "Footer: followed by the NWERP wordmark."
+  },
+  "signInCancelled": "Sign-in cancelled. Choose a way to sign in to try again.",
+  "signInKeycloakUnavailable": "Could not reach the sign-in service. Check your connection and try again.",
+  "signInKeycloakFailed": "The sign-in was not completed. Try again.",
+  "signInKeycloakNotOnServer": "This server does not offer sign-in with CoagroID or Microsoft.",
+  "signInWhatsAppNotOnServer": "This server does not offer sign-in with a WhatsApp code.",
+  "signInSsoNeedsCoagroServer": "This server only accepts the emergency sign-in with username and password.",
+  "signInSsoNotOnWeb": "Sign-in with CoagroID or Microsoft is only available in the phone app.",
+  "whatsAppTitle": "Sign in with WhatsApp",
+  "whatsAppSubcopy": "Type your CPF or WhatsApp number. We will send a code to the WhatsApp of your sign-up.",
+  "whatsAppLoginLabel": "CPF or WhatsApp number",
+  "whatsAppLoginRequired": "Type your CPF or WhatsApp number.",
+  "whatsAppSendCode": "Send code",
+  "whatsAppSending": "Sending…",
+  "whatsAppCodeTitle": "Type the code",
+  "whatsAppCodeSentTo": "We sent a code to the WhatsApp ending in {number}. It is valid for {minutes} minutes.",
+  "@whatsAppCodeSentTo": {
+    "placeholders": {
+      "number": {
+        "type": "String",
+        "example": "•••• 0001"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "whatsAppCodeLabel": "Code",
+  "whatsAppCodeRequired": "Type the 6-digit code.",
+  "whatsAppResend": "Send a new code",
+  "whatsAppResendIn": "New code in {time}",
+  "@whatsAppResendIn": {
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "1:30"
+      }
+    }
+  },
+  "whatsAppResent": "A new code was sent to your WhatsApp.",
+  "whatsAppChangeLogin": "Use another CPF or number"
 }

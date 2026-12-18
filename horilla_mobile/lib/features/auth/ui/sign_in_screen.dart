@@ -10,21 +10,29 @@ import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_inset_field.dart';
 import '../../../shared/widgets/coagro_mark.dart';
 import '../../../shared/widgets/pressable.dart';
+import '../data/keycloak_auth.dart';
+import 'sign_in_widgets.dart';
+import 'whatsapp_sign_in.dart';
 
-/// Screen 1 of the handoff.
+/// Screen 1 of the handoff, in the layout every NWERP sign-in shares: the
+/// ways in that go through the organisation's identity (CoagroID, Microsoft,
+/// the WhatsApp code), and, set apart beneath them, the emergency entry with
+/// the local username and password for the instance's administrators.
 ///
-/// The host field is on the first screen rather than buried in settings
-/// because self-hosted installs are the common case for this product.
-/// Server the host field starts on. See the controller below for why.
-///
-/// Overridable at build time with `--dart-define=HORILLA_HOST=...`. On the
-/// web this matters: the public demo does not answer CORS, so a browser
-/// build left on it can only ever show "no connection". And `flutter run`
-/// serves each run from a new port, which wipes the remembered server.
+/// Server the app signs in to. Overridable at build time with
+/// `--dart-define=HORILLA_HOST=...`. On the web this matters: the public demo
+/// does not answer CORS, so a browser build left on it can only ever show
+/// "no connection". And `flutter run` serves each run from a new port, which
+/// wipes the remembered server.
 const String kDefaultHost = String.fromEnvironment(
   'HORILLA_HOST',
   defaultValue: 'https://hr.demo.horilla.com',
 );
+
+enum _View { methods, whatsapp, admin }
+
+/// Which way in is running, so only that button says "Signing in…".
+enum _Busy { coagroId, microsoft, admin }
 
 class SignInScreen extends ConsumerStatefulWidget {
   const SignInScreen({super.key, this.onSignedIn});
@@ -44,8 +52,12 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   final _username = TextEditingController();
   final _password = TextEditingController();
 
-  bool _busy = false;
+  _View _view = _View.methods;
+  _Busy? _busy;
   String? _formError;
+
+  /// Neutral news, not a failure: a cancelled sign-in.
+  String? _formNotice;
   String? _hostError;
   String? _usernameError;
   String? _passwordError;
@@ -85,14 +97,68 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     return result.isValid && result.isCleartext;
   }
 
-  Future<void> _submit() async {
+  void _clearMessages() {
+    _formError = null;
+    _formNotice = null;
+    _hostError = null;
+    _usernameError = null;
+    _passwordError = null;
+  }
+
+  void _show(_View view) {
+    setState(() {
+      _clearMessages();
+      _view = view;
+    });
+  }
+
+  /// Where a failure of the Coagro RH server is said. Each case needs its
+  /// own words: an unreachable host and a refused sign-in are both "it
+  /// didn't work" to someone who is not told otherwise.
+  void _applyFailure(ApiFailure failure, {String? badCredentials}) {
+    switch (failure) {
+      case ApiIncompatibleServer():
+      case ApiNetwork():
+      case ApiTimeout():
+      case ApiTls():
+        _hostError = failure.message;
+      case ApiUnauthenticated():
+        _formError = badCredentials ?? failure.message;
+      default:
+        _formError = failure.message;
+    }
+  }
+
+  Future<void> _signInWithKeycloak(KeycloakMethod method) async {
+    setState(() {
+      _clearMessages();
+      _busy = method == KeycloakMethod.microsoft
+          ? _Busy.microsoft
+          : _Busy.coagroId;
+    });
+    try {
+      await ref
+          .read(sessionProvider.notifier)
+          .signInWithKeycloak(rawHost: _host.text, method: method);
+      if (mounted) widget.onSignedIn?.call();
+    } on SignInCancelled {
+      if (mounted) {
+        setState(() => _formNotice = AppL10n.of(context).signInCancelled);
+      }
+    } on KeycloakFailure catch (failure) {
+      if (mounted) setState(() => _formError = failure.message);
+    } on ApiFailure catch (failure) {
+      if (mounted) setState(() => _applyFailure(failure));
+    } finally {
+      if (mounted) setState(() => _busy = null);
+    }
+  }
+
+  Future<void> _signInAsAdmin() async {
     final l10n = AppL10n.of(context);
     setState(() {
-      _busy = true;
-      _formError = null;
-      _hostError = null;
-      _usernameError = null;
-      _passwordError = null;
+      _clearMessages();
+      _busy = _Busy.admin;
     });
 
     try {
@@ -107,21 +173,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     } on ApiFailure catch (failure) {
       if (!mounted) return;
       setState(() {
-        // Each of these needs different words. A locked account and a rate
-        // limit are both 429; an unreachable host and a wrong password are
-        // both "it didn't work" to a user who is not told otherwise.
+        // A locked account and a rate limit are both 429, and say so in
+        // their own message; a wrong password must not read as either.
         switch (failure) {
-          case ApiIncompatibleServer():
-          case ApiNetwork():
-          case ApiTimeout():
-          case ApiTls():
-            _hostError = failure.message;
-          case ApiUnauthenticated():
-            _formError = l10n.signInBadCredentials;
-          case ApiLockedOut():
-            _formError = failure.message;
-          case ApiNoCompany():
-            _formError = failure.message;
           case ApiValidation(:final fieldErrors):
             _usernameError = fieldErrors['username']?.first;
             _passwordError = fieldErrors['password']?.first;
@@ -129,243 +183,236 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               _formError = failure.message;
             }
           default:
-            _formError = failure.message;
+            _applyFailure(failure, badCredentials: l10n.signInBadCredentials);
         }
       });
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) setState(() => _busy = null);
     }
   }
 
-  /// The server field is tucked behind the footer, as v2 draws it -- it is
-  /// prefilled, and most people never change it. It opens by itself whenever
-  /// there is something about the server to say.
+  /// The server field is tucked behind the footer -- it is prefilled, and
+  /// most people never change it. It opens by itself whenever there is
+  /// something about the server to say, and always on the emergency entry,
+  /// whose users are the ones who look after the server.
   bool _editingServer = false;
 
-  bool get _showServer => _editingServer || _hostError != null || _isCleartext;
+  bool get _showServer =>
+      _editingServer ||
+      _hostError != null ||
+      _isCleartext ||
+      _view == _View.admin;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppL10n.of(context);
-    final hostLabel = Uri.tryParse(normaliseHost(_host.text).host)?.host;
-
-    return Scaffold(
-      backgroundColor: AppColors.surface,
-      body: Stack(
-        children: [
-          // The soft brand disc in the top corner.
-          Positioned(
-            top: -150,
-            right: -120,
-            child: IgnorePointer(
-              child: Container(
-                width: 300,
-                height: 300,
-                decoration: const BoxDecoration(
-                  color: AppColors.brandTint,
-                  shape: BoxShape.circle,
+    return PopScope(
+      // Back from WhatsApp or the emergency entry returns to the ways in,
+      // rather than leaving the app.
+      canPop: _view == _View.methods,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _show(_View.methods);
+      },
+      child: Scaffold(
+        backgroundColor: AppColors.surface,
+        body: SafeArea(
+          child: Column(
+            children: [
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpace.x28 - 2,
+                    AppSpace.x28,
+                    AppSpace.x28 - 2,
+                    AppSpace.x28,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: AppSpace.x12),
+                      const CoagroLockup(width: 132),
+                      const SizedBox(height: 40),
+                      ..._body(context),
+                      const SizedBox(height: AppSpace.x28),
+                      _serverFooter(context),
+                    ],
+                  ),
                 ),
               ),
-            ),
+              const ProductFooter(),
+            ],
           ),
-          SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpace.x28 - 2,
-                AppSpace.x28,
-                AppSpace.x28 - 2,
-                AppSpace.scrollBottom,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const SizedBox(height: AppSpace.x20),
-                  const CoagroLockup(),
-                  const SizedBox(height: 44),
-                  Text(
-                    l10n.signInHeadline,
-                    style: AppText.appBarTitle.copyWith(
-                      fontSize: 34,
-                      letterSpacing: -1.2,
-                      height: 1.1,
-                    ),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _body(BuildContext context) {
+    final l10n = AppL10n.of(context);
+    final messages = [
+      if (_formError != null) ...[
+        SignInBanner(message: _formError!),
+        const SizedBox(height: AppSpace.x14),
+      ],
+      if (_formNotice != null) ...[
+        SignInBanner(message: _formNotice!, tone: SignInBannerTone.info),
+        const SizedBox(height: AppSpace.x14),
+      ],
+    ];
+
+    switch (_view) {
+      case _View.methods:
+        final busy = _busy != null;
+        return [
+          SignInTitle(title: l10n.signInHeadline, subtitle: l10n.signInSubcopy),
+          const SizedBox(height: AppSpace.x28),
+          ...messages,
+          ..._serverField(context),
+          AppButton(
+            label: _busy == _Busy.coagroId
+                ? l10n.signInBusy
+                : l10n.signInWithCoagroId,
+            tone: AppButtonTone.ink,
+            onPressed: busy
+                ? null
+                : () => _signInWithKeycloak(KeycloakMethod.coagroId),
+          ),
+          const SizedBox(height: AppSpace.x12),
+          AppButton(
+            label: _busy == _Busy.microsoft
+                ? l10n.signInBusy
+                : l10n.signInWithMicrosoft,
+            tone: AppButtonTone.quiet,
+            onPressed: busy
+                ? null
+                : () => _signInWithKeycloak(KeycloakMethod.microsoft),
+          ),
+          const SizedBox(height: AppSpace.x12),
+          AppButton(
+            label: l10n.signInWithWhatsApp,
+            tone: AppButtonTone.quiet,
+            onPressed: busy ? null : () => _show(_View.whatsapp),
+          ),
+          const SizedBox(height: AppSpace.x28),
+          Text(
+            l10n.signInHelp,
+            style: AppText.body.copyWith(fontSize: 13.5, color: AppColors.ink3),
+          ),
+          const SizedBox(height: AppSpace.x12),
+          SignInLink(
+            label: l10n.signInAdminLink,
+            onTap: busy ? null : () => _show(_View.admin),
+          ),
+        ];
+
+      case _View.whatsapp:
+        return [
+          SignInBackLink(onTap: () => _show(_View.methods)),
+          const SizedBox(height: AppSpace.x12),
+          ...messages,
+          ..._serverField(context),
+          WhatsAppSignIn(
+            rawHost: () => _host.text,
+            onSignedIn: () => widget.onSignedIn?.call(),
+            onServerFailure: (failure) =>
+                setState(() => _applyFailure(failure)),
+            onMessagesCleared: () => setState(_clearMessages),
+          ),
+        ];
+
+      case _View.admin:
+        final busy = _busy == _Busy.admin;
+        return [
+          SignInBackLink(onTap: busy ? null : () => _show(_View.methods)),
+          const SizedBox(height: AppSpace.x12),
+          SignInTitle(
+            title: l10n.signInAdminTitle,
+            subtitle: l10n.signInAdminSubcopy,
+          ),
+          const SizedBox(height: AppSpace.x28),
+          ...messages,
+          ..._serverField(context),
+          AppInsetField(
+            label: l10n.signInUsernameLabel,
+            controller: _username,
+            errorText: _usernameError,
+            autofillHints: const [AutofillHints.username],
+          ),
+          const SizedBox(height: AppSpace.x12),
+          AppInsetField(
+            label: l10n.signInPasswordLabel,
+            controller: _password,
+            obscureText: true,
+            errorText: _passwordError,
+            autofillHints: const [AutofillHints.password],
+          ),
+          const SizedBox(height: AppSpace.x20),
+          AppButton(
+            label: busy ? l10n.signInBusy : l10n.signInAction,
+            tone: AppButtonTone.ink,
+            onPressed: busy ? null : _signInAsAdmin,
+          ),
+        ];
+    }
+  }
+
+  List<Widget> _serverField(BuildContext context) {
+    if (!_showServer) return const [];
+    final l10n = AppL10n.of(context);
+    return [
+      AppInsetField(
+        label: l10n.signInServerLabel,
+        controller: _host,
+        keyboardType: TextInputType.url,
+        hintText: l10n.signInServerHint,
+        errorText: _hostError,
+      ),
+      if (_isCleartext) ...[
+        const SizedBox(height: AppSpace.x8),
+        CleartextWarning(message: l10n.signInCleartextWarning),
+      ],
+      const SizedBox(height: AppSpace.x20),
+    ];
+  }
+
+  Widget _serverFooter(BuildContext context) {
+    final l10n = AppL10n.of(context);
+    final hostLabel = Uri.tryParse(normaliseHost(_host.text).host)?.host;
+    return Center(
+      child: Semantics(
+        button: true,
+        label: l10n.signInServerSemantics(hostLabel ?? l10n.signInServerNotSet),
+        excludeSemantics: true,
+        child: Pressable(
+          onTap: () => setState(() => _editingServer = !_editingServer),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: kMinHitTarget),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 7,
+                  height: 7,
+                  decoration: BoxDecoration(
+                    color: _isCleartext ? AppColors.warning : AppColors.success,
+                    shape: BoxShape.circle,
                   ),
-                  const SizedBox(height: AppSpace.x12),
-                  Text(
-                    l10n.signInSubcopy,
-                    style: AppText.body.copyWith(
-                      fontSize: 14.5,
+                ),
+                const SizedBox(width: AppSpace.x8),
+                Flexible(
+                  child: Text(
+                    '${hostLabel ?? l10n.signInFooter} · '
+                    '${l10n.signInServerChange}',
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.mono.copyWith(
+                      fontSize: 11.5,
                       color: AppColors.ink3,
                     ),
                   ),
-                  const SizedBox(height: AppSpace.x28),
-
-                  if (_formError != null) ...[
-                    _ErrorBanner(message: _formError!),
-                    const SizedBox(height: AppSpace.x14),
-                  ],
-
-                  if (_showServer) ...[
-                    AppInsetField(
-                      label: l10n.signInServerLabel,
-                      controller: _host,
-                      keyboardType: TextInputType.url,
-                      hintText: l10n.signInServerHint,
-                      errorText: _hostError,
-                    ),
-                    if (_isCleartext) ...[
-                      const SizedBox(height: AppSpace.x8),
-                      _CleartextWarning(message: l10n.signInCleartextWarning),
-                    ],
-                    const SizedBox(height: AppSpace.x12),
-                  ],
-                  AppInsetField(
-                    label: l10n.signInUsernameLabel,
-                    controller: _username,
-                    errorText: _usernameError,
-                    autofillHints: const [AutofillHints.username],
-                  ),
-                  const SizedBox(height: AppSpace.x12),
-                  AppInsetField(
-                    label: l10n.signInPasswordLabel,
-                    controller: _password,
-                    obscureText: true,
-                    errorText: _passwordError,
-                    autofillHints: const [AutofillHints.password],
-                  ),
-
-                  const SizedBox(height: AppSpace.x20),
-                  AppButton(
-                    label: _busy ? l10n.signInBusy : l10n.signInAction,
-                    onPressed: _busy ? null : _submit,
-                  ),
-
-                  const SizedBox(height: AppSpace.x18),
-                  Row(
-                    children: [
-                      const Expanded(child: Divider(color: AppColors.line2)),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpace.x12,
-                        ),
-                        child: Text(
-                          l10n.signInOr,
-                          style: AppText.meta.copyWith(color: AppColors.ink4),
-                        ),
-                      ),
-                      const Expanded(child: Divider(color: AppColors.line2)),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpace.x18),
-
-                  // Disabled deliberately: there is no SAML or SSO anywhere in
-                  // the Horilla backend, so a live-looking button would
-                  // promise something that does not exist.
-                  AppButton(
-                    label: l10n.signInSso,
-                    tone: AppButtonTone.quiet,
-                    icon: Icons.shield_outlined,
-                    onPressed: null,
-                  ),
-
-                  const SizedBox(height: 40),
-                  Center(
-                    child: Semantics(
-                      button: true,
-                      label: l10n.signInServerSemantics(
-                        hostLabel ?? l10n.signInServerNotSet,
-                      ),
-                      excludeSemantics: true,
-                      child: Pressable(
-                        onTap: () =>
-                            setState(() => _editingServer = !_editingServer),
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(
-                            minHeight: kMinHitTarget,
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Container(
-                                width: 7,
-                                height: 7,
-                                decoration: BoxDecoration(
-                                  color: _isCleartext
-                                      ? AppColors.warning
-                                      : AppColors.success,
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-                              const SizedBox(width: AppSpace.x8),
-                              Flexible(
-                                child: Text(
-                                  '${hostLabel ?? l10n.signInFooter} · '
-                                  '${l10n.signInServerChange}',
-                                  overflow: TextOverflow.ellipsis,
-                                  style: AppText.mono.copyWith(
-                                    fontSize: 11.5,
-                                    color: AppColors.ink3,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ErrorBanner extends StatelessWidget {
-  const _ErrorBanner({required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(AppSpace.x12),
-      decoration: BoxDecoration(
-        color: AppColors.dangerBg,
-        borderRadius: BorderRadius.circular(AppRadii.button),
-        border: Border.all(color: AppColors.dangerBorder),
-      ),
-      child: Text(
-        message,
-        style: AppText.body.copyWith(color: AppColors.danger),
-      ),
-    );
-  }
-}
-
-/// Unencrypted connections are permitted on a local network, but never
-/// silently: the person signing in is told, every time.
-class _CleartextWarning extends StatelessWidget {
-  const _CleartextWarning({required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpace.x10),
-      decoration: BoxDecoration(
-        color: AppColors.warningBg,
-        borderRadius: BorderRadius.circular(AppRadii.button),
-        border: Border.all(color: AppColors.warningBorder),
-      ),
-      child: Text(
-        message,
-        style: AppText.meta.copyWith(color: AppColors.warningInk),
+        ),
       ),
     );
   }

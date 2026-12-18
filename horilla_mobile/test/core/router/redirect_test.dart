@@ -66,7 +66,7 @@ void main() {
   ) async {
     await pump(tester, signedIn: false, at: '/home');
 
-    expect(find.textContaining('Your workday'), findsOneWidget);
+    expect(find.text('Sign in to Coagro RH'), findsOneWidget);
     expect(find.byType(AppBottomNav), findsNothing);
   });
 
@@ -96,7 +96,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 120));
     }
 
-    expect(find.textContaining('Your workday'), findsOneWidget);
+    expect(find.text('Sign in to Coagro RH'), findsOneWidget);
     expect(find.byType(AppBottomNav), findsNothing);
   });
 }

@@ -88,5 +88,19 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<!-- Keycloak sign-in (CoagroID / Microsoft) returns to br.coagro.rh:/oauthredirect. -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>br.coagro.rh.oauth</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>br.coagro.rh</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>

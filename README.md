@@ -92,6 +92,28 @@ flutter run
 
 The sign-in screen starts on the public demo, `https://hr.demo.horilla.com`. Tap **change** next to the server to type your own, or set it at launch with `--dart-define=HORILLA_HOST=...`.
 
+#### Signing in: CoagroID, Microsoft and the WhatsApp code
+
+The sign-in screen offers the same ways in as the other Coagro systems, all checked against the organisation's identity:
+
+| Way in | How it works |
+|---|---|
+| **CoagroID** | OIDC authorization code + PKCE against Keycloak (realm `coagro`) in the system browser. The id_token is traded at `POST /api/v1/auth/keycloak/` for the server's own tokens. |
+| **Microsoft** | The same flow with `kc_idp_hint=entra`, so Keycloak goes straight to Microsoft. |
+| **WhatsApp code** | `POST /api/v1/auth/whatsapp/request/` sends a code to the WhatsApp of an approved self sign-up; `POST /api/v1/auth/whatsapp/verify/` trades it for tokens. Same rules as the website. |
+| **Emergency entry** | The local Horilla username and password, behind the link at the bottom, for the instance's administrators. |
+
+Sign-out forgets the session on the device first, then blacklists the refresh token on the server and ends the Keycloak session.
+
+Keycloak needs one client for the app, `coagro-rh-mobile` in the realm `coagro`:
+
+- Client authentication **off** (public client), Standard flow **on**, everything else off.
+- PKCE method **S256**.
+- Valid redirect URI `br.coagro.rh:/oauthredirect` (registered in `android/app/build.gradle.kts` and `ios/Runner/Info.plist`).
+- The Microsoft identity provider keeps its alias `entra`.
+
+The server must know the client too: `OIDC_MOBILE_CLIENT_ID=coagro-rh-mobile` (empty turns CoagroID and Microsoft off in the app). To point a build at another Keycloak: `--dart-define=KEYCLOAK_ISSUER=...` and `--dart-define=KEYCLOAK_CLIENT_ID=...`. The web build is a preview and has no Keycloak sign-in.
+
 #### Signing in to a local server
 
 Start the Horilla server from the parent repository (`docker compose up`, served on `http://localhost:8000`), then run the app in the browser:
@@ -100,7 +122,7 @@ Start the Horilla server from the parent repository (`docker compose up`, served
 flutter run -d chrome --web-port=8080 --dart-define=HORILLA_HOST=http://localhost:8000
 ```
 
-Sign in with your normal Horilla username and password. If you get **"No connection"**, check these:
+Sign in with your normal Horilla username and password (under **Emergency sign-in**). If you get **"No connection"**, check these:
 
 - **Type the address with `http://`.** Without it the app uses `https://`, which the local server doesn't answer.
 - **Don't use the demo server from the browser.** `hr.demo.horilla.com` doesn't allow cross-origin (CORS) requests, so a browser build pointed at it always fails.

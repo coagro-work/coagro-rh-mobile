@@ -1,5 +1,5 @@
 /// Sign-in renders and is operable. Layout only -- the network side is
-/// covered by the interceptor tests.
+/// covered by the interceptor and sso_sign_in tests.
 library;
 
 import 'package:flutter/material.dart';
@@ -25,48 +25,93 @@ Widget wrap(Widget child) => ProviderScope(
   ),
 );
 
-/// v2 tucks the prefilled server field behind the footer. Opens it, so the
-/// first TextField is the server again -- without this, `.first` is the
-/// username field and the host tests would type into the wrong box.
-Future<void> revealServer(WidgetTester tester) async {
-  final handle = tester.ensureSemantics();
-  final footer = find.bySemanticsLabel(RegExp('change server'));
-  await tester.ensureVisible(footer);
+/// The emergency entry: the local username and password, with the server
+/// field open (the people who use it are the ones who look after it).
+Future<void> openAdmin(WidgetTester tester) async {
+  final link = find.text("Emergency sign-in for the instance's administrators");
+  await tester.ensureVisible(link);
   await tester.pump();
-  await tester.tap(footer);
+  await tester.tap(link);
   await tester.pump();
-  handle.dispose();
   expect(find.text('SERVER'), findsOneWidget);
 }
 
 void main() {
-  testWidgets('the server sits in the footer until asked for', (tester) async {
-    await tester.pumpWidget(wrap(const SignInScreen()));
-
-    expect(find.text('SERVER'), findsNothing);
-    expect(find.textContaining('hr.demo.horilla.com'), findsOneWidget);
-
-    await revealServer(tester);
-  });
-
-  testWidgets('shows the headline, all three fields and both actions', (
+  testWidgets('offers CoagroID, Microsoft and WhatsApp, as the other systems', (
     tester,
   ) async {
     await tester.pumpWidget(wrap(const SignInScreen()));
-    await revealServer(tester);
 
-    expect(find.textContaining('Your workday'), findsOneWidget);
+    expect(find.text('Sign in to Coagro RH'), findsOneWidget);
+    expect(
+      find.text("Sign in with your organisation's account."),
+      findsOneWidget,
+    );
+    expect(find.text('Sign in with CoagroID'), findsOneWidget);
+    expect(find.text('Sign in with Microsoft'), findsOneWidget);
+    expect(find.text('Sign in with a WhatsApp code'), findsOneWidget);
+    expect(
+      find.text("Emergency sign-in for the instance's administrators"),
+      findsOneWidget,
+    );
+    expect(find.text('NWERP'), findsOneWidget);
+    // No password on the first screen: that is the emergency entry's.
+    expect(find.text('PASSWORD'), findsNothing);
+    expect(find.text('SERVER'), findsNothing);
+  });
+
+  testWidgets('the server sits in the footer until asked for', (tester) async {
+    await tester.pumpWidget(wrap(const SignInScreen()));
+
+    expect(find.textContaining('hr.demo.horilla.com'), findsOneWidget);
+
+    final handle = tester.ensureSemantics();
+    final footer = find.bySemanticsLabel(RegExp('change server'));
+    await tester.ensureVisible(footer);
+    await tester.pump();
+    await tester.tap(footer);
+    await tester.pump();
+    handle.dispose();
+    expect(find.text('SERVER'), findsOneWidget);
+  });
+
+  testWidgets('the emergency entry asks for username and password', (
+    tester,
+  ) async {
+    await tester.pumpWidget(wrap(const SignInScreen()));
+    await openAdmin(tester);
+
+    expect(find.text('Emergency sign-in'), findsOneWidget);
     expect(find.text('USERNAME'), findsOneWidget);
     expect(find.text('PASSWORD'), findsOneWidget);
     expect(find.text('Sign in'), findsOneWidget);
-    expect(find.text('Continue with SSO'), findsOneWidget);
+
+    // And back to the ways in.
+    await tester.tap(find.text('Other ways to sign in'));
+    await tester.pump();
+    expect(find.text('Sign in with CoagroID'), findsOneWidget);
+  });
+
+  testWidgets('the WhatsApp entry asks for the CPF or number', (tester) async {
+    await tester.pumpWidget(wrap(const SignInScreen()));
+
+    await tester.tap(find.text('Sign in with a WhatsApp code'));
+    await tester.pump();
+
+    expect(find.text('Sign in with WhatsApp'), findsOneWidget);
+    expect(find.text('CPF OR WHATSAPP NUMBER'), findsOneWidget);
+
+    // Nothing typed: said against the field, nothing sent.
+    await tester.tap(find.text('Send code'));
+    await tester.pump();
+    expect(find.text('Type your CPF or WhatsApp number.'), findsOneWidget);
   });
 
   testWidgets('defaults the host to https, never a bare http host', (
     tester,
   ) async {
     await tester.pumpWidget(wrap(const SignInScreen()));
-    await revealServer(tester);
+    await openAdmin(tester);
 
     final field = tester.widget<TextField>(find.byType(TextField).first);
     expect(field.controller!.text, startsWith('https://'));
@@ -74,6 +119,7 @@ void main() {
 
   testWidgets('the password field is obscured', (tester) async {
     await tester.pumpWidget(wrap(const SignInScreen()));
+    await openAdmin(tester);
 
     final fields = tester
         .widgetList<TextField>(find.byType(TextField))
@@ -89,7 +135,7 @@ void main() {
     // lands -- against the host field, not as "invalid credentials", which is
     // the confusion the pre-flight exists to prevent.
     await tester.pumpWidget(wrap(const SignInScreen()));
-    await revealServer(tester);
+    await openAdmin(tester);
 
     await tester.enterText(
       find.byType(TextField).first,
@@ -106,7 +152,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(wrap(const SignInScreen()));
-    await revealServer(tester);
+    await openAdmin(tester);
 
     await tester.enterText(find.byType(TextField).first, 'http://192.168.1.9');
     await tester.pump();
@@ -120,7 +166,7 @@ void main() {
     // It is refused at submit rather than warned about: the warning is for
     // connections we permit.
     await tester.pumpWidget(wrap(const SignInScreen()));
-    await revealServer(tester);
+    await openAdmin(tester);
 
     await tester.enterText(
       find.byType(TextField).first,
