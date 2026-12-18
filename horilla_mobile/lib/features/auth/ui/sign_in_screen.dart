@@ -238,7 +238,6 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   ),
                 ),
               ),
-              const ProductFooter(),
             ],
           ),
         ),

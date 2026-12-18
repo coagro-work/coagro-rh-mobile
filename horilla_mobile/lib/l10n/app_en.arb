@@ -1482,10 +1482,6 @@
   "signInAdminTitle": "Emergency sign-in",
   "signInAdminSubcopy": "The local Coagro RH username and password, for the instance's administrators only.",
   "signInBackToMethods": "Other ways to sign in",
-  "signInProductOf": "A product by",
-  "@signInProductOf": {
-    "description": "Footer: followed by the NWERP wordmark."
-  },
   "signInCancelled": "Sign-in cancelled. Choose a way to sign in to try again.",
   "signInKeycloakUnavailable": "Could not reach the sign-in service. Check your connection and try again.",
   "signInKeycloakFailed": "The sign-in was not completed. Try again.",

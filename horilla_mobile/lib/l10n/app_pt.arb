@@ -533,7 +533,6 @@
   "signInAdminTitle": "Entrada de emergência",
   "signInAdminSubcopy": "Usuário e senha locais do Coagro RH, só para administradores da instância.",
   "signInBackToMethods": "Outras formas de entrar",
-  "signInProductOf": "Um produto",
   "signInCancelled": "Login cancelado. Escolha uma forma de entrar para tentar de novo.",
   "signInKeycloakUnavailable": "Não foi possível acessar o serviço de login. Verifique sua conexão e tente novamente.",
   "signInKeycloakFailed": "O login não foi concluído. Tente novamente.",
