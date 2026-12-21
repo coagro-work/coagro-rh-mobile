@@ -2,6 +2,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:mosaic_grid/mosaic_grid.dart';
 
 import '../../../core/theme/tokens.dart';
 import '../../../shared/widgets/app_card.dart';
@@ -110,18 +111,19 @@ class QuickActions extends StatelessWidget {
         // Four across, dropping to two below 344pt of content width -- the
         // handoff's 360pt breakpoint less the screen padding.
         final columns = constraints.maxWidth < 344 ? 2 : 4;
-        final gap = AppSpace.x8;
-        final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
-        return Wrap(
-          spacing: gap,
-          runSpacing: AppSpace.x14,
-          children: [
-            for (final action in actions)
-              SizedBox(
-                width: width,
-                child: _QuickActionTile(action: action),
-              ),
-          ],
+        // Sits inside the home ListView, so it sizes to its content and
+        // leaves scrolling to the page. Rows grow to their tallest tile, so
+        // a two-line label or a larger system font never clips.
+        return MosaicGrid.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          padding: EdgeInsets.zero,
+          columns: MosaicColumns.count(columns),
+          layout: const MosaicLayout.rows(fit: MosaicRowFit.start),
+          columnGap: AppSpace.x8,
+          rowGap: AppSpace.x14,
+          itemCount: actions.length,
+          itemBuilder: (context, i) => _QuickActionTile(action: actions[i]),
         );
       },
     );
